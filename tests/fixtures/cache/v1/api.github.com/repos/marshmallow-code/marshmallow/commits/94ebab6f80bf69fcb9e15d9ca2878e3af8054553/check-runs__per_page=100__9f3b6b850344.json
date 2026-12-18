@@ -1,0 +1,47 @@
+{
+ "url": "https://api.github.com/repos/marshmallow-code/marshmallow/commits/94ebab6f80bf69fcb9e15d9ca2878e3af8054553/check-runs?per_page=100",
+ "status": 200,
+ "fetched_at": "2026-12-04T12:41:57Z",
+ "next": null,
+ "data": {
+  "total_count": 6,
+  "check_runs": [
+   {
+    "name": "PyPI release",
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "html_url": "https://github.com/marshmallow-code/marshmallow/actions/runs/34922646984/job/104373121286"
+   },
+   {
+    "name": "lint-pre-release",
+    "app": "github-actions",
+    "conclusion": "skipped",
+    "html_url": "https://github.com/marshmallow-code/marshmallow/actions/runs/34922646984/job/104373001288"
+   },
+   {
+    "name": "3.10",
+    "app": "github-actions",
+    "conclusion": "success",
+    "html_url": "https://github.com/marshmallow-code/marshmallow/actions/runs/34922646984/job/104373000057"
+   },
+   {
+    "name": "3.14",
+    "app": "github-actions",
+    "conclusion": "success",
+    "html_url": "https://github.com/marshmallow-code/marshmallow/actions/runs/34922646984/job/104373000011"
+   },
+   {
+    "name": "mypy",
+    "app": "github-actions",
+    "conclusion": "success",
+    "html_url": "https://github.com/marshmallow-code/marshmallow/actions/runs/34922646984/job/104373000008"
+   },
+   {
+    "name": "Build package",
+    "app": "github-actions",
+    "conclusion": "success",
+    "html_url": "https://github.com/marshmallow-code/marshmallow/actions/runs/34922646984/job/104372999853"
+   }
+  ]
+ }
+}

@@ -1,0 +1,7 @@
+{
+ "url": "https://raw.githubusercontent.com/marshmallow-code/.github/HEAD/CONTRIBUTING.md",
+ "status": 200,
+ "fetched_at": "2026-12-04T12:41:54Z",
+ "next": null,
+ "data": "# Contributing\n\nThis stand-in file was written for the mergeodds tests. It is not the guide of\nany project.\n\n## Pull requests\n\nOpen an issue before a large change. Add tests for new behaviour and run the\ntest suite before you push.\n\nWe do not require a CLA.\n"
+}

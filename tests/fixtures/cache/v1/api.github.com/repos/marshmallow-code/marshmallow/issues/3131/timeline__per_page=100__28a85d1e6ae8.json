@@ -1,0 +1,33 @@
+{
+ "url": "https://api.github.com/repos/marshmallow-code/marshmallow/issues/3131/timeline?per_page=100",
+ "status": 200,
+ "fetched_at": "2026-12-04T12:42:24Z",
+ "next": null,
+ "data": [
+  {
+   "event": "reviewed",
+   "at": "2026-12-02T04:42:27Z",
+   "login": "Copilot",
+   "type": "Bot",
+   "association": "NONE",
+   "state": "commented",
+   "url": "https://github.com/marshmallow-code/marshmallow/pull/3131#pullrequestreview-6144874587",
+   "body": "Copilot was unable to review this pull request because the user who requested the review has insufficient remaining quota. Try requesting a review at a lower effort level."
+  },
+  {
+   "event": "commented",
+   "at": "2026-12-02T04:42:29Z",
+   "login": "github-actions[bot]",
+   "type": "Bot",
+   "association": "NONE",
+   "url": "https://github.com/marshmallow-code/marshmallow/pull/3131#issuecomment-7335178622",
+   "body": "@user-001 You do not have permission to open a PR without being assigned to the referenced issue (no closing issue referenced)."
+  },
+  {
+   "event": "closed",
+   "at": "2026-12-02T04:42:30Z",
+   "login": "github-actions[bot]",
+   "type": "Bot"
+  }
+ ]
+}

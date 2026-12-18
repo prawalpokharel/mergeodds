@@ -1,0 +1,25 @@
+{
+ "url": "https://api.github.com/repos/marshmallow-code/marshmallow/issues/3114/timeline?per_page=100",
+ "status": 200,
+ "fetched_at": "2026-12-04T12:42:03Z",
+ "next": null,
+ "data": [
+  {
+   "event": "reviewed",
+   "at": "2026-11-25T05:16:27Z",
+   "login": "user-007",
+   "type": "User",
+   "association": "NONE",
+   "state": "commented",
+   "url": "https://github.com/marshmallow-code/marshmallow/pull/3114#pullrequestreview-6052205530"
+  },
+  {
+   "event": "commented",
+   "at": "2026-11-25T09:54:31Z",
+   "login": "user-020",
+   "type": "User",
+   "association": "MEMBER",
+   "url": "https://github.com/marshmallow-code/marshmallow/pull/3114#issuecomment-7158962383"
+  }
+ ]
+}

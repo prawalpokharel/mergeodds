@@ -1,0 +1,18 @@
+{
+ "url": "https://api.github.com/repos/marshmallow-code/marshmallow/issues/3085/timeline?per_page=100",
+ "status": 200,
+ "fetched_at": "2026-12-04T12:42:04Z",
+ "next": null,
+ "data": [
+  {
+   "event": "reviewed",
+   "at": "2026-10-20T15:02:24Z",
+   "login": "Copilot",
+   "type": "Bot",
+   "association": "NONE",
+   "state": "commented",
+   "url": "https://github.com/marshmallow-code/marshmallow/pull/3085#pullrequestreview-5586986354",
+   "body": "Copilot was unable to review this pull request because the user who requested the review has reached their quota limit."
+  }
+ ]
+}

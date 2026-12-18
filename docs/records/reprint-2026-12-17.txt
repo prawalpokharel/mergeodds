@@ -1,0 +1,129 @@
+$ mergeodds pdm-project/pdm --since 2026-07-15 --until 2026-12-04T15:31:04Z --offline
+mergeodds 0.1.0  pdm-project/pdm
+Pull requests opened 2026-07-15 to 2026-12-04 (142.6 days). GitHub data read between 2026-12-04
+14:40 and 2026-12-09 06:43 UTC.
+178 listed: 145 from outside contributors, 21 from members, owners and collaborators, 12 from bots
+(left out).
+
+                                        outside               inside
+  pull requests                         145                   21
+  distinct authors                      66                    1
+  merged                                120 (83%)             18 (86%)
+  closed without merge                  18 (12%)              2 (10%)
+  still open                            7 (5%)                1 (5%)
+  merged, of those decided              87%                   90%
+  median time to merge                  12.4h                 42m
+  authors with a merged pull request    57 of 66 (86%)        1 of 1 (100%)
+
+  from pull request timelines           outside (40 of 145)   inside (not read)
+  median time to first human response   12.6h (n=38)          –
+  no human response so far              2 of 40               –
+  closed with no human comment          6 of 40 (15%)         –
+    of these, closed                    2 by the author, 4 by someone else
+  40 of 145 outside pull requests were read, in a fixed random order (--sample). The timeline
+  numbers describe that sample.
+  Set GITHUB_TOKEN to read all of them.
+
+Gates
+  Who can open pull requests    anyone
+      repository field: pull_request_creation_policy: "all"
+      https://api.github.com/repos/pdm-project/pdm
+  Closed by a bot               none of the 40 inspected outside PRs
+  CI approval for outside PRs   2 workflow runs on 2 fork commits were held for maintainer approval.
+                                Outside PRs with such a run on their latest commit: 2 of 145
+      workflow run awaiting approval: workflow "Tests" on commit 335b22e, created 2026-11-26
+      https://github.com/pdm-project/pdm/actions/runs/45730733230
+      workflow run awaiting approval: workflow "Tests" on commit db37ada, created 2026-11-17
+      https://github.com/pdm-project/pdm/actions/runs/44150667592
+      A run leaves this state when a maintainer approves it, so this counts runs that are
+      waiting now or were never approved.
+  DCO sign-off                  not found
+  CLA                           not found
+  Rules on branch main          none visible
+  AI contribution policy        allowed with human review
+      AGENTS.md line 66: AI assistants may help write code, but a human contributor is
+      accountable for every change.
+      https://github.com/pdm-project/pdm/blob/28a9689686069b090df7385231958c37cb07d24d/AGENTS.md?plain=1#L66
+      AGENTS.md line 70: AI assistants MUST NOT open, mark ready, approve, or merge a PR on
+      their own, and MUST NOT write or check the attestation on the human's behalf.
+      https://github.com/pdm-project/pdm/blob/28a9689686069b090df7385231958c37cb07d24d/AGENTS.md?plain=1#L70
+      AGENTS.md line 68: A human MUST personally review the full diff, understand it, and
+      confirm it is correct and intended before the PR is opened or marked ready for review.
+      https://github.com/pdm-project/pdm/blob/28a9689686069b090df7385231958c37cb07d24d/AGENTS.md?plain=1#L68
+      read: AGENTS.md, CONTRIBUTING.md, .github/PULL_REQUEST_TEMPLATE.md
+
+0 API requests and 0 file downloads, 57 answers from the cache, no token.
+These numbers describe the past and say nothing certain about your pull request. Small counts move a
+lot. Read the linked sources before you rely on a gate.
+
+$ mergeodds pallets/flask --since 2026-07-15 --until 2026-12-04T23:59:59Z --offline
+mergeodds 0.1.0  pallets/flask
+Pull requests opened 2026-07-15 to 2026-12-04 (143 days). GitHub data as of 2026-12-04 13:59 UTC.
+44 listed: 41 from outside contributors, 3 from members, owners and collaborators, 0 from bots (left
+out).
+
+                                        outside               inside
+  pull requests                         41                    3
+  distinct authors                      39                    1
+  merged                                0 (0%)                3 (100%)
+  closed without merge                  41 (100%)             0 (0%)
+  still open                            0 (0%)                0 (0%)
+  merged, of those decided              0%                    100%
+  median time to merge                  –                     2m
+  authors with a merged pull request    0 of 39 (0%)          1 of 1 (100%)
+
+  from pull request timelines           outside (40 of 41)    inside (not read)
+  median time to first human response   17m (n=39)            –
+  no human response so far              1 of 40               –
+  closed with no human comment          11 of 40 (28%)        –
+    of these, closed                    10 by someone else, 1 closer unknown
+  40 of 41 outside pull requests were read, in a fixed random order (--sample). The timeline
+  numbers describe that sample.
+  Set GITHUB_TOKEN to read all of them.
+
+Gates
+  Who can open pull requests    limited ("collaborators_only")
+      repository field: pull_request_creation_policy: "collaborators_only"
+      https://api.github.com/repos/pallets/flask
+      GitHub does not say when this limit was set. The newest outside pull request in the
+      window is #6162, opened on 2026-09-13, so the outside numbers can come from before the
+      limit.
+  Closed by a bot               none of the 40 inspected outside PRs
+  CI approval for outside PRs   no run is waiting for approval
+      This does not show that approval is off. An approved run leaves this state, and GitHub's
+      default for public repositories is to hold runs from first-time contributors.
+  DCO sign-off                  not found
+  CLA                           not found
+  Rules on branch main          none visible
+  AI contribution policy        ban
+      pallets/.github: CONTRIBUTING.md line 22: AI-generated PRs and issues are closed on
+      sight, without review or discussion.
+      https://github.com/pallets/.github/blob/HEAD/CONTRIBUTING.md?plain=1#L22
+      pallets/.github: CONTRIBUTING.md line 23: AI-generated contributions must not be
+      reopened, cleaned up, or used as a base for further work.
+      https://github.com/pallets/.github/blob/HEAD/CONTRIBUTING.md?plain=1#L23-L25
+      read: .github/pull_request_template.md, docs/contributing.rst, pallets/.github:
+      CONTRIBUTING.md
+
+0 API requests and 0 file downloads, 53 answers from the cache, no token.
+These numbers describe the past and say nothing certain about your pull request. Small counts move a
+lot. Read the linked sources before you rely on a gate.
+
+$ mergeodds compare pdm-project/pdm pytest-dev/pytest python-humanize/humanize marshmallow-code/marshmallow pallets/flask --since 2026-07-15 --until 2026-12-04T23:59:59Z --sample 20 --markdown --offline
+| repository | outside PRs | merged | of decided | to merge | first response | closed, no comment | open | AI policy | DCO | CLA | CI approval | who can open |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| pdm-project/pdm | 147 | 83% | 87% | 11.9h | 12.6h (20/20 answered) | 10% (n=20) | 5% | allowed with human review | not found | not found | held runs seen | anyone |
+| pytest-dev/pytest | 456 | 14% | 21% | 5.9d | 7.2h (16/20 answered) | 15% (n=20) | 34% | disclosure required | not found | not found | held runs seen | anyone |
+| python-humanize/humanize | 125 | 18% | 25% | 20.5d | 36.3h (13/20 answered) | 15% (n=20) | 29% | none found | not found | not found | held runs seen | anyone |
+| marshmallow-code/marshmallow | 89 | 3% | 5% | 2.8d | 30.9h (14/20 answered) | 35% (n=20) | 26% | allowed with human review | not found | not found | held runs seen | anyone |
+| pallets/flask | 41 | 0% | 0% | – | 27m (20/20 answered) | 30% (n=20) | 0% | ban | not found | not found | none seen | limited |
+
+$ mergeodds compare marshmallow-code/marshmallow pytest-dev/pytest pdm-project/pdm python-humanize/humanize --since 2026-07-15 --until 2026-11-18 --sample 0 --offline
+repository                    outside PRs  merged  of decided  to merge  first response  closed, no comment  open  AI policy                  DCO        CLA        CI approval     who can open
+----------------------------  -----------  ------  ----------  --------  --------------  ------------------  ----  -------------------------  ---------  ---------  --------------  ------------
+marshmallow-code/marshmallow  83           4%      5%          2.8d      –               –                   27%   allowed with human review  not found  not found  held runs seen  anyone
+pytest-dev/pytest             370          14%     22%         8.0d      –               –                   35%   disclosure required        not found  not found  held runs seen  anyone
+pdm-project/pdm               125          85%     87%         14.5h     –               –                   2%    allowed with human review  not found  not found  held runs seen  anyone
+python-humanize/humanize      114          18%     25%         20.6d     –               –                   27%   none found                 not found  not found  held runs seen  anyone
+
+Pull requests opened 2026-07-15 to 2026-11-18, bots left out. n is the number of pull requests a timeline cell is based on. The first-response median covers the answered ones.

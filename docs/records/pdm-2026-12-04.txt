@@ -1,0 +1,55 @@
+mergeodds 0.1.0  pdm-project/pdm
+Pull requests opened 2026-07-15 to 2026-12-04 (142.6 days). GitHub data as of 2026-12-04 14:40 UTC.
+178 listed: 145 from outside contributors, 21 from members, owners and collaborators, 12 from bots
+(left out).
+
+                                        outside               inside
+  pull requests                         145                   21
+  distinct authors                      66                    1
+  merged                                119 (82%)             18 (86%)
+  closed without merge                  18 (12%)              2 (10%)
+  still open                            8 (6%)                1 (5%)
+  merged, of those decided              87%                   90%
+  median time to merge                  12.4h                 42m
+  authors with a merged pull request    56 of 66 (85%)        1 of 1 (100%)
+
+  from pull request timelines           outside (40 of 145)   inside (not read)
+  median time to first human response   12.6h (n=38)          –
+  no human response so far              2 of 40               –
+  closed with no human comment          6 of 40 (15%)         –
+    of these, closed                    2 by the author, 4 by someone else
+  40 of 145 outside pull requests were read, in a fixed random order (--sample). The timeline
+  numbers describe that sample.
+  Set GITHUB_TOKEN to read all of them.
+
+Gates
+  Who can open pull requests    anyone
+      repository field: pull_request_creation_policy: "all"
+      https://api.github.com/repos/pdm-project/pdm
+  Closed by a bot               none of the 40 inspected outside PRs
+  CI approval for outside PRs   3 workflow runs on 3 fork commits were held for maintainer approval.
+                                Outside PRs with such a run on their latest commit: 3 of 145
+      workflow run awaiting approval: workflow "Tests" on commit a3b3271, created 2026-12-01
+      https://github.com/pdm-project/pdm/actions/runs/46635734573
+      workflow run awaiting approval: workflow "Tests" on commit 335b22e, created 2026-11-26
+      https://github.com/pdm-project/pdm/actions/runs/45730733230
+      workflow run awaiting approval: workflow "Tests" on commit db37ada, created 2026-11-17
+      https://github.com/pdm-project/pdm/actions/runs/44150667592
+      A run leaves this state when a maintainer approves it, so this counts runs that are
+      waiting now or were never approved.
+  DCO sign-off                  not found
+  CLA                           not found
+  Rules on branch main          none visible
+  AI contribution policy        allowed with human review
+      AGENTS.md line 70: AI assistants MUST NOT open, mark ready, approve, or merge a PR on
+      their own, and MUST NOT write or check the attestation on the human's behalf.
+      https://github.com/pdm-project/pdm/blob/b8e0860708e8756936ccdece77058c771ca5cc7a/AGENTS.md?plain=1#L70
+      AGENTS.md line 66: AI assistants may help write code, but a human contributor is
+      accountable for every change.
+      https://github.com/pdm-project/pdm/blob/b8e0860708e8756936ccdece77058c771ca5cc7a/AGENTS.md?plain=1#L66
+      read: AGENTS.md, CONTRIBUTING.md, .github/PULL_REQUEST_TEMPLATE.md
+
+50 API requests and 8 file downloads, 0 answers from the cache, 54 requests left until 15:40 UTC, no
+token.
+These numbers describe the past and say nothing certain about your pull request. Small counts move a
+lot. Read the linked sources before you rely on a gate.

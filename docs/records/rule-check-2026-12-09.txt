@@ -1,0 +1,57 @@
+Curated list at 53f9a97: 62 policy files, expected verdict for 56
+    expected allowed_with_human_review    got allowed_with_human_review    12
+    expected allowed_with_human_review    got disclosure_required          2
+    expected allowed_with_human_review    got unclear                      1
+    expected ban                          got allowed_with_human_review    1
+    expected ban                          got ban                          24
+    expected disclosure_required          got allowed_with_human_review    1
+    expected disclosure_required          got ban                          1
+    expected disclosure_required          got disclosure_required          20
+
+ai-policy-map at c93fba3: 343 repositories, 220 reviewed, 207 of them not in the curated list
+
+ look half
+  the files mergeodds reads: 107 repositories, same class for 89
+    theirs ban                          mergeodds ban                          8
+    theirs ban                          mergeodds conditions                   1
+    theirs ban                          mergeodds no verdict                   1
+    theirs conditions                   mergeodds conditions                   78
+    theirs conditions                   mergeodds no verdict                   11
+    theirs conditions                   mergeodds none                         1
+    theirs no verdict                   mergeodds no verdict                   1
+    theirs none                         mergeodds no verdict                   4
+    theirs none                         mergeodds none                         2
+  the files ai-policy-map cites: 107 repositories, same class for 95
+    theirs ban                          mergeodds ban                          9
+    theirs ban                          mergeodds conditions                   1
+    theirs conditions                   mergeodds conditions                   83
+    theirs conditions                   mergeodds no verdict                   7
+    theirs no verdict                   mergeodds no verdict                   1
+    theirs none                         mergeodds no verdict                   4
+    theirs none                         mergeodds none                         2
+
+ sealed half
+  the files mergeodds reads: 100 repositories, same class for 70
+    theirs ban                          mergeodds ban                          4
+    theirs ban                          mergeodds conditions                   2
+    theirs ban                          mergeodds none                         2
+    theirs conditions                   mergeodds ban                          3
+    theirs conditions                   mergeodds conditions                   64
+    theirs conditions                   mergeodds no verdict                   14
+    theirs conditions                   mergeodds none                         2
+    theirs no verdict                   mergeodds no verdict                   1
+    theirs no verdict                   mergeodds none                         1
+    theirs none                         mergeodds no verdict                   6
+    theirs none                         mergeodds none                         1
+  the files ai-policy-map cites: 100 repositories, same class for 69
+    theirs ban                          mergeodds ban                          4
+    theirs ban                          mergeodds conditions                   3
+    theirs ban                          mergeodds none                         1
+    theirs conditions                   mergeodds ban                          3
+    theirs conditions                   mergeodds conditions                   64
+    theirs conditions                   mergeodds no verdict                   16
+    theirs no verdict                   mergeodds no verdict                   1
+    theirs no verdict                   mergeodds none                         1
+    theirs none                         mergeodds no verdict                   7
+
+376 downloads, 1021 files from the cache.

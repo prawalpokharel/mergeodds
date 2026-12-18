@@ -1,0 +1,30 @@
+{
+ "url": "https://api.github.com/repos/marshmallow-code/marshmallow/issues/3025/timeline?per_page=100",
+ "status": 200,
+ "fetched_at": "2026-12-04T12:42:20Z",
+ "next": null,
+ "data": [
+  {
+   "event": "commented",
+   "at": "2026-08-17T22:54:00Z",
+   "login": "user-020",
+   "type": "User",
+   "association": "MEMBER",
+   "url": "https://github.com/marshmallow-code/marshmallow/pull/3025#issuecomment-5321183069"
+  },
+  {
+   "event": "closed",
+   "at": "2026-08-17T22:54:00Z",
+   "login": "user-020",
+   "type": "User"
+  },
+  {
+   "event": "commented",
+   "at": "2026-08-17T23:00:58Z",
+   "login": "user-057",
+   "type": "User",
+   "association": "NONE",
+   "url": "https://github.com/marshmallow-code/marshmallow/pull/3025#issuecomment-5321240187"
+  }
+ ]
+}

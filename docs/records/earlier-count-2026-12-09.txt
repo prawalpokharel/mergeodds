@@ -1,0 +1,4 @@
+marshmallow-code/marshmallow   outside: merged 3/83 = 4%, of decided 3/56 = 5% | outside and bots, open left out: 14/69 = 20%
+pytest-dev/pytest              outside: merged 46/370 = 12%, of decided 46/219 = 21% | outside and bots, open left out: 122/300 = 41%
+pdm-project/pdm                outside: merged 100/125 = 80%, of decided 100/112 = 89% | outside and bots, open left out: 110/123 = 89%
+python-humanize/humanize       outside: merged 21/114 = 18%, of decided 21/82 = 26% | outside and bots, open left out: 34/95 = 36%

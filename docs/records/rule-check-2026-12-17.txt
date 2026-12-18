@@ -1,0 +1,125 @@
+$ python tools/check_policy_rules.py --offline
+Curated list at 53f9a97: 62 policy files, expected verdict for 56
+    expected allowed_with_human_review    got allowed_with_human_review    11
+    expected allowed_with_human_review    got disclosure_required          3
+    expected allowed_with_human_review    got unclear                      1
+    expected ban                          got allowed_with_human_review    1
+    expected ban                          got ban                          24
+    expected disclosure_required          got ban                          1
+    expected disclosure_required          got disclosure_required          21
+  by expected verdict:
+    allowed_with_human_review    allowed_with_human_review                     11 of 15
+    ban                          ban                                           24 of 25
+    disclosure_required          disclosure_required                           21 of 22
+    all labels with a counterpart                                               56 of 62
+
+ai-policy-map at c93fba3: 343 repositories, 220 reviewed, 207 of them not in the curated list
+
+ look half
+  the files mergeodds reads: 107 repositories
+    theirs allowed                      mergeodds allowed                      1
+    theirs allowed                      mergeodds allowed_with_human_review    20
+    theirs allowed                      mergeodds disclosure_required          2
+    theirs allowed                      mergeodds unclear                      3
+    theirs allowed_with_disclosure      mergeodds disclosure_required          28
+    theirs allowed_with_disclosure      mergeodds unclear                      2
+    theirs banned                       mergeodds ban                          8
+    theirs banned                       mergeodds unclear                      2
+    theirs human_text_only              mergeodds allowed_with_human_review    15
+    theirs human_text_only              mergeodds disclosure_required          13
+    theirs human_text_only              mergeodds none_found                   1
+    theirs human_text_only              mergeodds unclear                      5
+    theirs needs_review                 mergeodds unclear                      1
+    theirs not_stated                   mergeodds none_found                   2
+    theirs not_stated                   mergeodds unclear                      4
+  by label:
+    allowed                      allowed or allowed_with_human_review          21 of 26
+    allowed_with_disclosure      disclosure_required                           28 of 30
+    banned                       ban                                           8 of 10
+    human_text_only              no counterpart, 34 listed only
+    needs_review                 no counterpart, 1 listed only
+    not_stated                   none_found                                    2 of 6
+    all labels with a counterpart                                               59 of 72
+  the files ai-policy-map cites: 107 repositories
+    theirs allowed                      mergeodds allowed                      1
+    theirs allowed                      mergeodds allowed_with_human_review    20
+    theirs allowed                      mergeodds disclosure_required          4
+    theirs allowed                      mergeodds unclear                      1
+    theirs allowed_with_disclosure      mergeodds disclosure_required          28
+    theirs allowed_with_disclosure      mergeodds unclear                      2
+    theirs banned                       mergeodds allowed_with_human_review    1
+    theirs banned                       mergeodds ban                          8
+    theirs banned                       mergeodds unclear                      1
+    theirs human_text_only              mergeodds allowed_with_human_review    15
+    theirs human_text_only              mergeodds disclosure_required          14
+    theirs human_text_only              mergeodds unclear                      5
+    theirs needs_review                 mergeodds unclear                      1
+    theirs not_stated                   mergeodds none_found                   1
+    theirs not_stated                   mergeodds unclear                      5
+  by label:
+    allowed                      allowed or allowed_with_human_review          21 of 26
+    allowed_with_disclosure      disclosure_required                           28 of 30
+    banned                       ban                                           8 of 10
+    human_text_only              no counterpart, 34 listed only
+    needs_review                 no counterpart, 1 listed only
+    not_stated                   none_found                                    1 of 6
+    all labels with a counterpart                                               58 of 72
+
+ sealed half
+  the files mergeodds reads: 100 repositories
+    theirs allowed                      mergeodds allowed_with_human_review    7
+    theirs allowed                      mergeodds ban                          1
+    theirs allowed                      mergeodds disclosure_required          3
+    theirs allowed                      mergeodds unclear                      4
+    theirs allowed_with_disclosure      mergeodds allowed_with_human_review    2
+    theirs allowed_with_disclosure      mergeodds disclosure_required          30
+    theirs allowed_with_disclosure      mergeodds none_found                   2
+    theirs allowed_with_disclosure      mergeodds unclear                      1
+    theirs banned                       mergeodds ban                          3
+    theirs banned                       mergeodds disclosure_required          2
+    theirs banned                       mergeodds none_found                   2
+    theirs banned                       mergeodds unclear                      1
+    theirs human_text_only              mergeodds allowed_with_human_review    15
+    theirs human_text_only              mergeodds disclosure_required          13
+    theirs human_text_only              mergeodds unclear                      5
+    theirs needs_review                 mergeodds none_found                   1
+    theirs needs_review                 mergeodds unclear                      1
+    theirs not_stated                   mergeodds none_found                   1
+    theirs not_stated                   mergeodds unclear                      6
+  by label:
+    allowed                      allowed or allowed_with_human_review          7 of 15
+    allowed_with_disclosure      disclosure_required                           30 of 35
+    banned                       ban                                           3 of 8
+    human_text_only              no counterpart, 33 listed only
+    needs_review                 no counterpart, 2 listed only
+    not_stated                   none_found                                    1 of 7
+    all labels with a counterpart                                               41 of 65
+  the files ai-policy-map cites: 100 repositories
+    theirs allowed                      mergeodds allowed_with_human_review    8
+    theirs allowed                      mergeodds ban                          1
+    theirs allowed                      mergeodds disclosure_required          3
+    theirs allowed                      mergeodds unclear                      3
+    theirs allowed_with_disclosure      mergeodds allowed_with_human_review    3
+    theirs allowed_with_disclosure      mergeodds disclosure_required          29
+    theirs allowed_with_disclosure      mergeodds unclear                      3
+    theirs banned                       mergeodds ban                          3
+    theirs banned                       mergeodds disclosure_required          2
+    theirs banned                       mergeodds none_found                   1
+    theirs banned                       mergeodds unclear                      2
+    theirs human_text_only              mergeodds allowed_with_human_review    15
+    theirs human_text_only              mergeodds disclosure_required          13
+    theirs human_text_only              mergeodds unclear                      5
+    theirs needs_review                 mergeodds none_found                   1
+    theirs needs_review                 mergeodds unclear                      1
+    theirs not_stated                   mergeodds allowed_with_human_review    1
+    theirs not_stated                   mergeodds unclear                      6
+  by label:
+    allowed                      allowed or allowed_with_human_review          8 of 15
+    allowed_with_disclosure      disclosure_required                           29 of 35
+    banned                       ban                                           3 of 8
+    human_text_only              no counterpart, 33 listed only
+    needs_review                 no counterpart, 2 listed only
+    not_stated                   none_found                                    0 of 7
+    all labels with a counterpart                                               40 of 65
+
+0 downloads, 1398 files from the cache.

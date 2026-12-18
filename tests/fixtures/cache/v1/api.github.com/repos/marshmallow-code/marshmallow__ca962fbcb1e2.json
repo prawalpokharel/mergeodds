@@ -1,0 +1,28 @@
+{
+ "url": "https://api.github.com/repos/marshmallow-code/marshmallow",
+ "status": 200,
+ "fetched_at": "2026-12-04T12:41:50Z",
+ "next": null,
+ "data": {
+  "full_name": "marshmallow-code/marshmallow",
+  "html_url": "https://github.com/marshmallow-code/marshmallow",
+  "description": "A lightweight library for converting complex objects to and from simple Python datatypes.",
+  "default_branch": "dev",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "private": false,
+  "visibility": "public",
+  "has_issues": true,
+  "has_pull_requests": true,
+  "pull_request_creation_policy": "all",
+  "web_commit_signoff_required": false,
+  "stargazers_count": 7240,
+  "pushed_at": "2026-12-01T02:38:30Z",
+  "created_at": "2013-11-10T21:32:24Z",
+  "owner": {
+   "login": "marshmallow-code",
+   "type": "Organization"
+  }
+ }
+}

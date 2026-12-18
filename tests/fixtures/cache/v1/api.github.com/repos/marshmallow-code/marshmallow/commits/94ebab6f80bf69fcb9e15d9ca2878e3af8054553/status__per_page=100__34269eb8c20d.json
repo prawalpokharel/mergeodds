@@ -1,0 +1,23 @@
+{
+ "url": "https://api.github.com/repos/marshmallow-code/marshmallow/commits/94ebab6f80bf69fcb9e15d9ca2878e3af8054553/status?per_page=100",
+ "status": 200,
+ "fetched_at": "2026-12-04T12:41:57Z",
+ "next": null,
+ "data": {
+  "state": "success",
+  "statuses": [
+   {
+    "context": "pre-commit.ci - pr",
+    "state": "success",
+    "description": "checks completed successfully",
+    "target_url": "https://results.pre-commit.ci/run/github/14284859/1789440569.guMu-Zw8SEGPT-XcDRRudw"
+   },
+   {
+    "context": "docs/readthedocs.org:marshmallow",
+    "state": "success",
+    "description": "Read the Docs build succeeded!",
+    "target_url": "https://marshmallow--3051.org.readthedocs.build/en/3051/"
+   }
+  ]
+ }
+}

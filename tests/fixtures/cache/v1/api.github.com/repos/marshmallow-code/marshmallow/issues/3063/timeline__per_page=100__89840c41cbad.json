@@ -1,0 +1,22 @@
+{
+ "url": "https://api.github.com/repos/marshmallow-code/marshmallow/issues/3063/timeline?per_page=100",
+ "status": 200,
+ "fetched_at": "2026-12-04T12:42:24Z",
+ "next": null,
+ "data": [
+  {
+   "event": "commented",
+   "at": "2026-10-02T12:47:01Z",
+   "login": "user-006",
+   "type": "User",
+   "association": "MEMBER",
+   "url": "https://github.com/marshmallow-code/marshmallow/pull/3063#issuecomment-5952660084"
+  },
+  {
+   "event": "closed",
+   "at": "2026-10-02T12:47:01Z",
+   "login": "user-006",
+   "type": "User"
+  }
+ ]
+}

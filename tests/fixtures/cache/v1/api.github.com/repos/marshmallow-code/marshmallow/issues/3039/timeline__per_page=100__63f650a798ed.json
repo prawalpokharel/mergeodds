@@ -1,0 +1,14 @@
+{
+ "url": "https://api.github.com/repos/marshmallow-code/marshmallow/issues/3039/timeline?per_page=100",
+ "status": 200,
+ "fetched_at": "2026-12-04T12:42:07Z",
+ "next": null,
+ "data": [
+  {
+   "event": "closed",
+   "at": "2026-08-31T19:42:31Z",
+   "login": "user-020",
+   "type": "User"
+  }
+ ]
+}

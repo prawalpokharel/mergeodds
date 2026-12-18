@@ -1,0 +1,48 @@
+{
+ "url": "https://api.github.com/repos/marshmallow-code/marshmallow/issues/3065/timeline?per_page=100",
+ "status": 200,
+ "fetched_at": "2026-12-04T12:42:12Z",
+ "next": null,
+ "data": [
+  {
+   "event": "reviewed",
+   "at": "2026-10-05T13:07:15Z",
+   "login": "Copilot",
+   "type": "Bot",
+   "association": "NONE",
+   "state": "commented",
+   "url": "https://github.com/marshmallow-code/marshmallow/pull/3065#pullrequestreview-5414927489",
+   "body": "Copilot was unable to review this pull request because the user who requested the review has reached their quota limit."
+  },
+  {
+   "event": "commented",
+   "at": "2026-10-05T19:04:13Z",
+   "login": "user-020",
+   "type": "User",
+   "association": "MEMBER",
+   "url": "https://github.com/marshmallow-code/marshmallow/pull/3065#issuecomment-6001171232"
+  },
+  {
+   "event": "commented",
+   "at": "2026-10-06T17:21:07Z",
+   "login": "user-027",
+   "type": "User",
+   "association": "NONE",
+   "url": "https://github.com/marshmallow-code/marshmallow/pull/3065#issuecomment-6021635343"
+  },
+  {
+   "event": "commented",
+   "at": "2026-10-20T06:11:21Z",
+   "login": "user-027",
+   "type": "User",
+   "association": "NONE",
+   "url": "https://github.com/marshmallow-code/marshmallow/pull/3065#issuecomment-6284651017"
+  },
+  {
+   "event": "closed",
+   "at": "2026-10-20T06:11:23Z",
+   "login": "user-027",
+   "type": "User"
+  }
+ ]
+}

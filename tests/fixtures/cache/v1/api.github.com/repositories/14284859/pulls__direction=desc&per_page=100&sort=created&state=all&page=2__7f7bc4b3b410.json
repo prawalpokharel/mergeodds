@@ -1,0 +1,2208 @@
+{
+ "url": "https://api.github.com/repositories/14284859/pulls?direction=desc&per_page=100&sort=created&state=all&page=2",
+ "status": 200,
+ "fetched_at": "2026-12-04T12:41:52Z",
+ "next": "https://api.github.com/repositories/14284859/pulls?direction=desc&per_page=100&sort=created&state=all&page=3",
+ "data": [
+  {
+   "number": 3024,
+   "title": "pull request 3024",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3024",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-08-14T16:41:48Z",
+   "closed_at": "2026-08-21T16:06:00Z",
+   "merged_at": "2026-08-21T16:06:00Z",
+   "user": {
+    "login": "user-006",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "5c61be663e4ffccb776876227ee849bb9d49dc65",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3023,
+   "title": "pull request 3023",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3023",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-08-14T14:25:30Z",
+   "closed_at": "2026-08-14T16:43:23Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-058",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "5949f636e23cd20e8286bf54ee078953bdc0fc84",
+    "repo": "user-058/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3022,
+   "title": "pull request 3022",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3022",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-08-14T13:45:03Z",
+   "closed_at": "2026-08-14T14:16:49Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-058",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "cb04cc6bcdd8f339e03171c962dc6ea675e8412e",
+    "repo": "user-058/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3021,
+   "title": "pull request 3021",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3021",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-08-13T16:24:59Z",
+   "closed_at": "2026-08-16T12:53:24Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-003",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "6819fbf96b3a16291593cb1b471c5b696fe61072",
+    "repo": null
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3020,
+   "title": "pull request 3020",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3020",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-08-13T11:06:30Z",
+   "closed_at": "2026-08-18T12:15:15Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-058",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "546e100faaa9c374003a9f8fcdf71368d12c531c",
+    "repo": "user-058/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3018,
+   "title": "pull request 3018",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3018",
+   "state": "open",
+   "draft": false,
+   "created_at": "2026-08-09T14:33:23Z",
+   "closed_at": null,
+   "merged_at": null,
+   "user": {
+    "login": "user-019",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "4379473fa29efff170e26cd68213682f8aa429f7",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3017,
+   "title": "pull request 3017",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3017",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-08-09T03:44:48Z",
+   "closed_at": "2026-08-09T13:20:27Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-050",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "0f4d2f058f82a92fe31e0fbf4d5806cb39c12f52",
+    "repo": "user-050/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3016,
+   "title": "pull request 3016",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3016",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-08-05T18:11:01Z",
+   "closed_at": "2026-08-08T14:24:08Z",
+   "merged_at": "2026-08-08T14:24:08Z",
+   "user": {
+    "login": "user-059",
+    "type": "User"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "8789c964681861b5901a310972f66f37a8dc810d",
+    "repo": "user-059/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3015,
+   "title": "pull request 3015",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3015",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-08-03T19:44:15Z",
+   "closed_at": "2026-08-03T19:50:17Z",
+   "merged_at": "2026-08-03T19:50:17Z",
+   "user": {
+    "login": "user-020",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "7a0c2cf7c2c24c9864d823c3bd61011f51b2077f",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3014,
+   "title": "pull request 3014",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3014",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-08-03T19:12:00Z",
+   "closed_at": "2026-08-03T19:51:02Z",
+   "merged_at": null,
+   "user": {
+    "login": "pre-commit-ci[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "d03b8863f4adf7371de144b73d5fc99dc3383e0d",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3013,
+   "title": "pull request 3013",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3013",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-08-02T14:34:26Z",
+   "closed_at": "2026-08-03T19:58:31Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-060",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "b840696f889173a48eb2992086455038f326bc63",
+    "repo": "user-060/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3012,
+   "title": "pull request 3012",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3012",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-08-01T02:00:28Z",
+   "closed_at": "2026-08-01T02:07:55Z",
+   "merged_at": "2026-08-01T02:07:55Z",
+   "user": {
+    "login": "renovate[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "6c333c5558bf2d19bcc843695e518f2bfb9ece18",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3011,
+   "title": "pull request 3011",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3011",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-08-01T02:00:05Z",
+   "closed_at": "2026-08-01T02:08:02Z",
+   "merged_at": "2026-08-01T02:08:02Z",
+   "user": {
+    "login": "renovate[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "d0dc8a9b4ab55474306d6cc5a95d3a6c163132f1",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3010,
+   "title": "pull request 3010",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3010",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-07-31T07:56:45Z",
+   "closed_at": "2026-07-31T08:08:49Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-061",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "818bae3df3232cf9e10bb5611ff4a0c01f40d650",
+    "repo": "user-061/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3009,
+   "title": "pull request 3009",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3009",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-07-25T12:26:56Z",
+   "closed_at": "2026-07-25T14:15:51Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-062",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "4afc9d5555b54d2bc90d7d7395bc68f49477d671",
+    "repo": "user-062/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3008,
+   "title": "pull request 3008",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3008",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-07-23T04:55:18Z",
+   "closed_at": "2026-07-23T23:23:54Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-063",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "48a353510db50d4e744994d79f8c82c63059e7df",
+    "repo": "user-063/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3007,
+   "title": "pull request 3007",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3007",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-07-22T18:09:51Z",
+   "closed_at": "2026-08-03T20:07:02Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-064",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "5171c7dd197138a96f82ab76c7db3d08aca75d26",
+    "repo": null
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3006,
+   "title": "pull request 3006",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3006",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-07-22T09:35:32Z",
+   "closed_at": "2026-07-22T12:31:44Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-065",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "2abc0ebbaa0754ece03d6ece8935e73bdd9babea",
+    "repo": "user-065/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3004,
+   "title": "pull request 3004",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3004",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-07-20T15:31:22Z",
+   "closed_at": "2026-08-21T16:12:34Z",
+   "merged_at": "2026-08-21T16:12:34Z",
+   "user": {
+    "login": "user-066",
+    "type": "User"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "bb21373a05d51189ecf182f66813889de38cd200",
+    "repo": "user-066/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3003,
+   "title": "pull request 3003",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3003",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-07-18T07:40:00Z",
+   "closed_at": "2026-07-22T12:32:45Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-050",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "759ed0701eedfdef83c88421e6c0d4617c1afe16",
+    "repo": "user-050/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3002,
+   "title": "pull request 3002",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3002",
+   "state": "closed",
+   "draft": true,
+   "created_at": "2026-07-16T17:46:45Z",
+   "closed_at": "2026-07-19T16:27:12Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-067",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "77a9f69ee69ec7d4cdf067914256e46d1a1a005b",
+    "repo": null
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3001,
+   "title": "pull request 3001",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3001",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-07-16T17:28:34Z",
+   "closed_at": "2026-07-19T16:27:12Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-067",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "7d14b396b0cfcc7cac31951794444fb4ad87a202",
+    "repo": null
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 3000,
+   "title": "pull request 3000",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/3000",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-07-15T23:57:31Z",
+   "closed_at": "2026-09-11T19:44:32Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-068",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "191e33976cd0a1d99a255f23c7397305126754d1",
+    "repo": "user-068/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2997,
+   "title": "pull request 2997",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2997",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-07-08T16:38:28Z",
+   "closed_at": "2026-07-08T16:47:47Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-069",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "fbd8c2f5994845c3d828ff11ef7baf60f7523022",
+    "repo": "user-069/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2996,
+   "title": "pull request 2996",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2996",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-07-08T09:03:37Z",
+   "closed_at": "2026-07-08T14:08:11Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-070",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "628444586f71cf1b39d72165529c437c7359dcfa",
+    "repo": "user-070/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2995,
+   "title": "pull request 2995",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2995",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-07-08T06:37:17Z",
+   "closed_at": "2026-07-08T07:29:24Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-071",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "8fd039c220ae651867adf91b2e52864bc4d6783d",
+    "repo": "user-071/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2994,
+   "title": "pull request 2994",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2994",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-07-07T13:18:22Z",
+   "closed_at": "2026-07-22T17:28:33Z",
+   "merged_at": "2026-07-22T17:28:33Z",
+   "user": {
+    "login": "user-006",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "919255db0f20580214b53f76b6d2295a84c2de1e",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2993,
+   "title": "pull request 2993",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2993",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-07-06T19:08:11Z",
+   "closed_at": "2026-07-06T20:43:09Z",
+   "merged_at": "2026-07-06T20:43:09Z",
+   "user": {
+    "login": "pre-commit-ci[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "d61b2f3072fc80db5c5d6f5e04cb1090df38522e",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2992,
+   "title": "pull request 2992",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2992",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-07-06T07:21:18Z",
+   "closed_at": "2026-07-22T17:30:02Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-072",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "3e3201f82263afb89c56494277cf051aae3ae711",
+    "repo": null
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2991,
+   "title": "pull request 2991",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2991",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-07-01T01:14:33Z",
+   "closed_at": "2026-07-01T18:17:28Z",
+   "merged_at": "2026-07-01T18:17:28Z",
+   "user": {
+    "login": "renovate[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "7681a1d0f94d5ef6863fe754ccb198ffd0855be4",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2990,
+   "title": "pull request 2990",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2990",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-07-01T01:14:12Z",
+   "closed_at": "2026-07-01T18:17:41Z",
+   "merged_at": "2026-07-01T18:17:41Z",
+   "user": {
+    "login": "renovate[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "3c3c7bc415524fefee97cfe4ffe24974f8886b15",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2989,
+   "title": "pull request 2989",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2989",
+   "state": "open",
+   "draft": false,
+   "created_at": "2026-06-30T01:47:33Z",
+   "closed_at": null,
+   "merged_at": null,
+   "user": {
+    "login": "user-073",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "92d6d95b31da24aa58c268fc01313917e1c138a2",
+    "repo": "user-073/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2988,
+   "title": "pull request 2988",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2988",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-06-27T13:40:51Z",
+   "closed_at": "2026-06-27T15:54:36Z",
+   "merged_at": "2026-06-27T15:54:36Z",
+   "user": {
+    "login": "user-020",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "d924c5f62fd3bbac1c3cb8a4711e21a7d85ff648",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2987,
+   "title": "pull request 2987",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2987",
+   "state": "open",
+   "draft": false,
+   "created_at": "2026-06-25T01:34:19Z",
+   "closed_at": null,
+   "merged_at": null,
+   "user": {
+    "login": "user-074",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "d71f499a23e1769763b7067a3110f85379b0b39c",
+    "repo": "user-074/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2986,
+   "title": "pull request 2986",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2986",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-06-24T10:44:31Z",
+   "closed_at": "2026-06-27T15:53:56Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-075",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "1540f73c95e79f083e7df55d0eb77fef9b7eeded",
+    "repo": "user-075/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2984,
+   "title": "pull request 2984",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2984",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-06-22T01:39:58Z",
+   "closed_at": "2026-06-22T12:10:54Z",
+   "merged_at": "2026-06-22T12:10:54Z",
+   "user": {
+    "login": "renovate[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "2058830c6fc542b485110e92ff5ff47354f8f0cb",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2983,
+   "title": "pull request 2983",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2983",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-06-18T14:50:58Z",
+   "closed_at": "2026-06-19T13:14:48Z",
+   "merged_at": "2026-06-19T13:14:48Z",
+   "user": {
+    "login": "user-019",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "f1a82297d8b6e779dfc8239a31a4b3477425d0e2",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2980,
+   "title": "pull request 2980",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2980",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-06-15T02:30:31Z",
+   "closed_at": "2026-06-15T07:54:37Z",
+   "merged_at": "2026-06-15T07:54:37Z",
+   "user": {
+    "login": "renovate[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "01710779d074d36fd9c6d8742a3c93aeeb895987",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2979,
+   "title": "pull request 2979",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2979",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-06-10T07:11:36Z",
+   "closed_at": "2026-06-11T13:38:38Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-076",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "10374f973fc648be23f99cfed9a5755f80e261eb",
+    "repo": "user-076/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2977,
+   "title": "pull request 2977",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2977",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-06-08T01:57:27Z",
+   "closed_at": "2026-06-08T03:45:51Z",
+   "merged_at": "2026-06-08T03:45:51Z",
+   "user": {
+    "login": "renovate[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "48d9918a96f22c65c63db8d96188cf31eeb2663b",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2976,
+   "title": "pull request 2976",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2976",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-06-04T01:25:30Z",
+   "closed_at": "2026-06-04T07:20:36Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-077",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "6116c271e63593706ef701784b08ccd5b3bc266f",
+    "repo": null
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2975,
+   "title": "pull request 2975",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2975",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-06-04T01:22:30Z",
+   "closed_at": "2026-06-04T07:20:31Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-077",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "32c6cc6a247524273cc922d8e1fed021252c865a",
+    "repo": null
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2974,
+   "title": "pull request 2974",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2974",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-06-02T22:20:37Z",
+   "closed_at": "2026-06-02T22:22:12Z",
+   "merged_at": "2026-06-02T22:22:12Z",
+   "user": {
+    "login": "user-019",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "142a3aaffd2e2accc0b9f865ac793f4df18916b9",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2973,
+   "title": "pull request 2973",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2973",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-06-01T19:25:47Z",
+   "closed_at": "2026-06-01T19:37:24Z",
+   "merged_at": "2026-06-01T19:37:24Z",
+   "user": {
+    "login": "pre-commit-ci[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "b82651dbbe1b7aa4be5f2273a951dc955162bd97",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2971,
+   "title": "pull request 2971",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2971",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-05-28T12:57:50Z",
+   "closed_at": "2026-05-28T13:22:14Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-078",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "4bd6f3805087e0fafefa46bf34b98a7bd163fe09",
+    "repo": "user-078/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2970,
+   "title": "pull request 2970",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2970",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-05-25T00:33:45Z",
+   "closed_at": "2026-05-25T01:38:35Z",
+   "merged_at": "2026-05-25T01:38:35Z",
+   "user": {
+    "login": "renovate[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "38f10e593ac870297f68925100185dabe5781278",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2969,
+   "title": "pull request 2969",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2969",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-05-20T22:54:01Z",
+   "closed_at": "2026-05-21T21:07:05Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-079",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "0d3ae20536391ca051f0fbcc7352199aefde3dbc",
+    "repo": "user-079/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2968,
+   "title": "pull request 2968",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2968",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-05-18T00:35:26Z",
+   "closed_at": "2026-05-18T20:56:28Z",
+   "merged_at": "2026-05-18T20:56:28Z",
+   "user": {
+    "login": "renovate[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "fb2f6f1361acd4c459df6d54dae2e570d3afbc0c",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2967,
+   "title": "pull request 2967",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2967",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-05-15T07:14:46Z",
+   "closed_at": "2026-05-15T13:31:12Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-080",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "7ef3f4da94737519a2a82474270a11ea5dd6afe3",
+    "repo": null
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2966,
+   "title": "pull request 2966",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2966",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-05-11T00:54:46Z",
+   "closed_at": "2026-05-11T02:43:13Z",
+   "merged_at": "2026-05-11T02:43:13Z",
+   "user": {
+    "login": "renovate[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "a6f8b18a479583172585a1536d5e934d2850f0a5",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2965,
+   "title": "pull request 2965",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2965",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-05-04T18:51:12Z",
+   "closed_at": "2026-05-05T14:33:41Z",
+   "merged_at": "2026-05-05T14:33:40Z",
+   "user": {
+    "login": "pre-commit-ci[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "8163862a7a4a3dfd025d89132eaf4b60aa4602f1",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2964,
+   "title": "pull request 2964",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2964",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-05-04T01:16:03Z",
+   "closed_at": "2026-05-04T13:58:28Z",
+   "merged_at": "2026-05-04T13:58:28Z",
+   "user": {
+    "login": "renovate[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "184aa048e3c34687967048a737c37b3687e71368",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2963,
+   "title": "pull request 2963",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2963",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-05-03T21:12:40Z",
+   "closed_at": null,
+   "merged_at": null,
+   "user": {
+    "login": "user-020",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "e45e242270d5932a7893271a6a99ca90d92494fc",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2962,
+   "title": "pull request 2962",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2962",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-05-01T00:31:28Z",
+   "closed_at": "2026-05-01T19:45:13Z",
+   "merged_at": "2026-05-01T19:45:13Z",
+   "user": {
+    "login": "renovate[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "c055c188c7ef82c5dd04fa9b2405d56ce4dfe988",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2960,
+   "title": "pull request 2960",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2960",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-27T14:12:16Z",
+   "closed_at": "2026-04-27T14:12:42Z",
+   "merged_at": "2026-04-27T14:12:42Z",
+   "user": {
+    "login": "user-019",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "a645520bda6f43eecd6310dee30fb344a7e5aadf",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2959,
+   "title": "pull request 2959",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2959",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-27T00:44:36Z",
+   "closed_at": "2026-04-27T14:28:39Z",
+   "merged_at": "2026-04-27T14:28:39Z",
+   "user": {
+    "login": "renovate[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "dc59faca5732fe9288aee3aac8052805762ef427",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2957,
+   "title": "pull request 2957",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2957",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-22T14:37:22Z",
+   "closed_at": "2026-04-22T14:50:43Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-081",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "b993c822305c73fcff4bb118d17f9299b6dc4465",
+    "repo": "user-081/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2956,
+   "title": "pull request 2956",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2956",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-20T01:12:35Z",
+   "closed_at": "2026-04-20T02:32:57Z",
+   "merged_at": "2026-04-20T02:32:57Z",
+   "user": {
+    "login": "renovate[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "2f4b366bd903aea38f3d417dd6ec34b42b546386",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2955,
+   "title": "pull request 2955",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2955",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-19T05:32:16Z",
+   "closed_at": "2026-04-19T10:39:38Z",
+   "merged_at": "2026-04-19T10:39:38Z",
+   "user": {
+    "login": "user-082",
+    "type": "User"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "cbc9c4fece65eb21389a76cbcce653e5c6636930",
+    "repo": "user-082/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2954,
+   "title": "pull request 2954",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2954",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-16T02:06:42Z",
+   "closed_at": "2026-04-16T13:04:26Z",
+   "merged_at": "2026-04-16T13:04:26Z",
+   "user": {
+    "login": "user-019",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "7816a1290f989e1dd149366b60b43f47145cf2e4",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "3.x-line"
+   }
+  },
+  {
+   "number": 2952,
+   "title": "pull request 2952",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2952",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-13T20:12:25Z",
+   "closed_at": "2026-04-15T02:40:35Z",
+   "merged_at": "2026-04-15T02:40:35Z",
+   "user": {
+    "login": "user-019",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "44c68b34cf2d71a0b920c9ff79dbb280764445d9",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2951,
+   "title": "pull request 2951",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2951",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-13T17:25:18Z",
+   "closed_at": "2026-04-14T03:27:11Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-083",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "d840f5b1e246759fbe395b61f10be076d17fb123",
+    "repo": "user-083/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2950,
+   "title": "pull request 2950",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2950",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-13T16:34:09Z",
+   "closed_at": "2026-04-13T16:35:08Z",
+   "merged_at": "2026-04-13T16:35:08Z",
+   "user": {
+    "login": "renovate[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "ba65e219a518ca0bc77d35156e7e1ed5ba1bcca5",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2948,
+   "title": "pull request 2948",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2948",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-13T01:46:34Z",
+   "closed_at": "2026-04-13T01:48:09Z",
+   "merged_at": "2026-04-13T01:48:09Z",
+   "user": {
+    "login": "user-019",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "4f86dedaea67792896bea20d1c645aa51e18bc14",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2947,
+   "title": "pull request 2947",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2947",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-13T01:25:28Z",
+   "closed_at": "2026-04-13T16:24:52Z",
+   "merged_at": "2026-04-13T16:24:51Z",
+   "user": {
+    "login": "user-019",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "98c21306d8b4d6a8c376618dc8fbbfcd62dd54eb",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2946,
+   "title": "pull request 2946",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2946",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-08T19:23:23Z",
+   "closed_at": "2026-04-08T19:28:07Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-084",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "35b34aa1bcd1f76b19bc1c0f48cd879a8f6bf904",
+    "repo": null
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2945,
+   "title": "pull request 2945",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2945",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-07T05:04:27Z",
+   "closed_at": "2026-04-07T11:35:29Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-085",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "92f364d81ff7af88b0994a81d18714b20b894339",
+    "repo": "user-085/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2944,
+   "title": "pull request 2944",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2944",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-07T05:03:45Z",
+   "closed_at": "2026-04-07T11:34:20Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-085",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "adc2099abd6e530cb3d4e37062e1a053991133c8",
+    "repo": "user-085/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2943,
+   "title": "pull request 2943",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2943",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-06T19:10:01Z",
+   "closed_at": "2026-04-13T01:51:14Z",
+   "merged_at": null,
+   "user": {
+    "login": "pre-commit-ci[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "98b368bad0cb5f036f01cdef9d240dabc7c4847d",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2941,
+   "title": "pull request 2941",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2941",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-05T19:12:26Z",
+   "closed_at": "2026-04-05T21:38:01Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-086",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "8ce65836d9e89117496a1fb27a07ba70747498fb",
+    "repo": "user-086/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2940,
+   "title": "pull request 2940",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2940",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-03T15:25:50Z",
+   "closed_at": "2026-04-03T15:27:23Z",
+   "merged_at": "2026-04-03T15:27:23Z",
+   "user": {
+    "login": "user-019",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "38b79bf56611335c506b38fcc95c097e1b122583",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2939,
+   "title": "pull request 2939",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2939",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-03T14:29:37Z",
+   "closed_at": "2026-04-03T14:30:04Z",
+   "merged_at": "2026-04-03T14:30:04Z",
+   "user": {
+    "login": "user-019",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "8da32744971a0837e385ed0963b7d1c8e67e995a",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2938,
+   "title": "pull request 2938",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2938",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-03T11:58:07Z",
+   "closed_at": "2026-04-03T14:25:47Z",
+   "merged_at": "2026-04-03T14:25:47Z",
+   "user": {
+    "login": "user-082",
+    "type": "User"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "6562a532acb2c3610f3c4ff9c4e699970460bf90",
+    "repo": "user-082/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2937,
+   "title": "pull request 2937",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2937",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-02T12:50:38Z",
+   "closed_at": "2026-04-02T12:53:27Z",
+   "merged_at": "2026-04-02T12:53:27Z",
+   "user": {
+    "login": "user-019",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "12fb219ea9fa968119a7fdaf8bc2aeb913a19493",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2935,
+   "title": "pull request 2935",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2935",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-01T20:23:45Z",
+   "closed_at": "2026-04-01T23:24:52Z",
+   "merged_at": "2026-04-01T23:24:52Z",
+   "user": {
+    "login": "user-006",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "8b64261523e077446ea625ff4a32571b6947079c",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2934,
+   "title": "pull request 2934",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2934",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-01T18:33:41Z",
+   "closed_at": "2026-04-01T18:34:49Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-087",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "6dc12ecf6c123a4c55424c6117e03e35e9b59d56",
+    "repo": null
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2933,
+   "title": "pull request 2933",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2933",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-01T18:24:46Z",
+   "closed_at": "2026-04-01T18:30:46Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-087",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "56f5de4c8fd9d8a438438aa41d24ce121b9d3d74",
+    "repo": null
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2932,
+   "title": "pull request 2932",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2932",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-04-01T13:30:52Z",
+   "closed_at": "2026-04-01T13:31:21Z",
+   "merged_at": "2026-04-01T13:31:21Z",
+   "user": {
+    "login": "user-019",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "81ae7dcd5a0f4a781c497bb1ce7dcf705baa6fb0",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2931,
+   "title": "pull request 2931",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2931",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-03-30T22:37:00Z",
+   "closed_at": "2026-03-30T22:37:55Z",
+   "merged_at": "2026-03-30T22:37:55Z",
+   "user": {
+    "login": "user-019",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "0685f8031064d2631a42c606f7278113d9241bcd",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2930,
+   "title": "pull request 2930",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2930",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-03-30T22:18:24Z",
+   "closed_at": "2026-04-01T12:18:49Z",
+   "merged_at": "2026-04-01T12:18:49Z",
+   "user": {
+    "login": "user-019",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "0909fbab05701d79f386ec39d1434ce21a053198",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2929,
+   "title": "pull request 2929",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2929",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-03-27T19:02:39Z",
+   "closed_at": "2026-03-27T19:30:13Z",
+   "merged_at": "2026-03-27T19:30:13Z",
+   "user": {
+    "login": "dependabot[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "209bde1ca1979af0def1ca56939969a88871d6ca",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2928,
+   "title": "pull request 2928",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2928",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-03-26T13:35:21Z",
+   "closed_at": "2026-04-01T12:20:20Z",
+   "merged_at": "2026-04-01T12:20:20Z",
+   "user": {
+    "login": "user-019",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "fa0ef1b282046c09f5c79d859e02227969cac7cb",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2927,
+   "title": "pull request 2927",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2927",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-03-26T03:05:53Z",
+   "closed_at": "2026-04-01T12:20:27Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-088",
+    "type": "User"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "d7091118b9d7dace69198a54356f16a96b79ac8e",
+    "repo": "user-088/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2926,
+   "title": "pull request 2926",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2926",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-03-25T22:42:55Z",
+   "closed_at": "2026-03-25T22:43:25Z",
+   "merged_at": "2026-03-25T22:43:25Z",
+   "user": {
+    "login": "user-019",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "41209d0979a1484240a1e8462614ce97d8c98fd1",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2925,
+   "title": "pull request 2925",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2925",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-03-25T16:50:58Z",
+   "closed_at": "2026-03-25T21:58:45Z",
+   "merged_at": "2026-03-25T21:58:45Z",
+   "user": {
+    "login": "user-019",
+    "type": "User"
+   },
+   "author_association": "MEMBER",
+   "head": {
+    "sha": "ef00922b01b4a39d3e6c56814a3965fd03859925",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2923,
+   "title": "pull request 2923",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2923",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-03-19T23:43:58Z",
+   "closed_at": "2026-03-20T02:32:09Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-089",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "9601ec5d853f8c7abc7a6372c39d44bc6bb14fe5",
+    "repo": "user-089/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2922,
+   "title": "pull request 2922",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2922",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-03-19T11:46:33Z",
+   "closed_at": "2026-03-19T14:53:33Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-090",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "e831eebbe792e8f45acb8a9137c9161e96c3eebb",
+    "repo": null
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2921,
+   "title": "pull request 2921",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2921",
+   "state": "open",
+   "draft": false,
+   "created_at": "2026-03-15T10:39:20Z",
+   "closed_at": null,
+   "merged_at": null,
+   "user": {
+    "login": "user-091",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "9004ab1df5f3a5f3f1754f8b016c87f2f92619d9",
+    "repo": "user-091/fork-marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2920,
+   "title": "pull request 2920",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2920",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-03-14T03:52:28Z",
+   "closed_at": "2026-03-16T18:05:13Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-092",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "b81cfb7560ee6ccba9218f8c955908b4f650bbf4",
+    "repo": "user-092/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2919,
+   "title": "pull request 2919",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2919",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-03-13T19:02:38Z",
+   "closed_at": "2026-03-13T19:59:09Z",
+   "merged_at": "2026-03-13T19:59:09Z",
+   "user": {
+    "login": "dependabot[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "e51c49317f91e959f33c9bcbcabcac49ad43547f",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2918,
+   "title": "pull request 2918",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2918",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-03-13T17:19:06Z",
+   "closed_at": "2026-03-13T17:26:53Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-093",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "46cc19735e529b2c8dd796562d2ac8425c15f247",
+    "repo": "user-093/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2917,
+   "title": "pull request 2917",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2917",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-03-13T16:48:57Z",
+   "closed_at": "2026-03-13T16:59:23Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-093",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "ad4a823b7b22527a20e0b26eddd99058888a92af",
+    "repo": "user-093/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2916,
+   "title": "pull request 2916",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2916",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-03-12T19:00:33Z",
+   "closed_at": "2026-03-12T20:27:47Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-094",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "07a1ee49b85cd027bd5ab47e3a624a3e65b9121d",
+    "repo": null
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2914,
+   "title": "pull request 2914",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2914",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-03-02T19:11:52Z",
+   "closed_at": "2026-03-05T15:17:14Z",
+   "merged_at": "2026-03-05T15:17:14Z",
+   "user": {
+    "login": "pre-commit-ci[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "dda8166e7a458527a128b59cb4ef10798aa2a351",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2913,
+   "title": "pull request 2913",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2913",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-03-01T19:03:30Z",
+   "closed_at": "2026-03-01T19:12:19Z",
+   "merged_at": "2026-03-01T19:12:19Z",
+   "user": {
+    "login": "dependabot[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "246a10259b70f3efe0ccedbc59a0f16c5daf10aa",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2912,
+   "title": "pull request 2912",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2912",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-03-01T19:03:27Z",
+   "closed_at": "2026-03-01T19:12:06Z",
+   "merged_at": "2026-03-01T19:12:06Z",
+   "user": {
+    "login": "dependabot[bot]",
+    "type": "Bot"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "59fad7de35e7b7af016c9fc81c86b1026bd61261",
+    "repo": "marshmallow-code/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2911,
+   "title": "pull request 2911",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2911",
+   "state": "open",
+   "draft": false,
+   "created_at": "2026-03-01T07:01:55Z",
+   "closed_at": null,
+   "merged_at": null,
+   "user": {
+    "login": "user-095",
+    "type": "User"
+   },
+   "author_association": "NONE",
+   "head": {
+    "sha": "27b9620762294aed43330a3ffdc26692d15957c9",
+    "repo": "user-095/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2910,
+   "title": "pull request 2910",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2910",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-02-27T13:16:09Z",
+   "closed_at": "2026-03-25T22:11:15Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-088",
+    "type": "User"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "e61cabd88dfdcb5f695c22a5597d3881f87f9a10",
+    "repo": "user-088/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2909,
+   "title": "pull request 2909",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2909",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-02-27T13:11:58Z",
+   "closed_at": "2026-03-25T22:18:11Z",
+   "merged_at": "2026-03-25T22:18:11Z",
+   "user": {
+    "login": "user-088",
+    "type": "User"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "54fba86f665033fdaf95a18e2674b660dafb7ee5",
+    "repo": "user-088/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  },
+  {
+   "number": 2908,
+   "title": "pull request 2908",
+   "html_url": "https://github.com/marshmallow-code/marshmallow/pull/2908",
+   "state": "closed",
+   "draft": false,
+   "created_at": "2026-02-27T13:07:41Z",
+   "closed_at": "2026-02-27T13:20:54Z",
+   "merged_at": null,
+   "user": {
+    "login": "user-088",
+    "type": "User"
+   },
+   "author_association": "CONTRIBUTOR",
+   "head": {
+    "sha": "058f7bacc360b1ad223c9005c60722194a9d1bf4",
+    "repo": "user-088/marshmallow"
+   },
+   "base": {
+    "ref": "dev"
+   }
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "url": "https://raw.githubusercontent.com/marshmallow-code/.github/HEAD/AI_POLICY.md",
+ "status": 200,
+ "fetched_at": "2026-12-04T12:41:54Z",
+ "next": null,
+ "data": "# AI policy\n\nThis stand-in file was written for the mergeodds tests. It is not the policy of\nany project.\n\n## What we expect\n\nYou may use LLM tools while you work on a change. You are responsible for every\nline you submit, and you must be able to explain the change during review.\n\n\"The model wrote it\" is not an acceptable answer to a question from a reviewer.\n\nDo not post LLM-generated review comments.\n"
+}

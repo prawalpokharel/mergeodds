@@ -1,0 +1,21 @@
+$ python tools/check_sentences.py
+ai_policy: 107 of 120 as expected, 0 firm answers that are wrong
+  Set 7 of the sentence sets on AI use: 120 short texts, 20 for each answer, written without looking at the rules or their tests. Its first score, on the rules as they stood before its misses were read, was 81 of 120 with 6 confident wrong answers. Its misses were then read and the rules were extended for the kinds of wording they showed. The score printed here therefore guards against going backwards and is not a held-out figure.
+    ai   allowed                     16 of 20   unclear 4
+    ai   allowed_with_human_review   19 of 20   unclear 1
+    ai   ban                         15 of 20   unclear 5
+    ai   disclosure_required         20 of 20
+    ai   none_found                  17 of 20   unclear 3
+    ai   unclear                     20 of 20
+
+dco_cla: 89 of 120 as expected, 7 firm answers that are wrong
+  Set 4 of the sentence sets on a DCO or CLA: 120 short texts, 60 about each, written without looking at the rules or their tests. It was scored once, when the DCO and CLA reader was finished: 89 of 120 with 7 confident wrong answers. The DCO and CLA rules were not changed for its misses, so the score printed here is still a held-out figure for them.
+    cla  found                       18 of 22   mentioned 2, stated_not_required 2
+    cla  mentioned                   7 of 9     found 1, stated_not_required 1
+    cla  not_found                   7 of 7
+    cla  stated_not_required         16 of 22   mentioned 4, not_found 2
+    dco  found                       14 of 22   mentioned 7, stated_not_required 1
+    dco  mentioned                   9 of 9
+    dco  not_found                   6 of 7     mentioned 1
+    dco  stated_not_required         12 of 22   found 2, mentioned 8
+

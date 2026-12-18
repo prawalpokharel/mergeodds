@@ -1,0 +1,12 @@
+{
+ "url": "https://api.github.com/repos/marshmallow-code/marshmallow/git/trees/567dfde1763c0bf84434f0fc180e6eed4f2c6801?recursive=1",
+ "status": 200,
+ "fetched_at": "2026-12-04T12:41:53Z",
+ "next": null,
+ "data": {
+  "sha": "567dfde1763c0bf84434f0fc180e6eed4f2c6801",
+  "truncated": false,
+  "files": 104,
+  "candidates": []
+ }
+}
