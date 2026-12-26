@@ -521,6 +521,7 @@ def test_a_pull_request_without_a_timeline_is_not_called_a_rate_limit_stop(
         "of": 2,
         "cap": 40,
         "no_timeline": 1,
+        "cut_timelines": 0,
         "complete": False,
         "stopped_by": "no_timeline",
     }
@@ -532,6 +533,52 @@ def test_a_pull_request_without_a_timeline_is_not_called_a_rate_limit_stop(
     assert "GitHub returned no timeline for 1 of the pull requests that were chosen." in text
     assert "The rate limit stopped" not in text
     assert "Set GITHUB_TOKEN" not in text
+
+
+def test_an_answer_after_the_part_that_is_read_is_not_reported_as_silence(
+    capsys, fake_network, transport
+):
+    demo = small_repo(transport)
+    demo.repo()
+    transport.replies = {url: r for url, r in transport.replies.items() if "/pulls" not in url}
+    demo.pulls([api_pull(9, closed="2026-05-20T10:00:00Z")])
+    bot = [api_comment("ci[bot]", "2026-05-01T11:00:00Z", account="Bot")] * 550
+    answer = api_comment("maintainer", "2026-05-20T09:00:00Z")
+    close = api_action("closed", "stale[bot]", "2026-05-20T10:00:00Z", "Bot")
+    demo.thread(9, [*bot, answer, close])
+
+    assert main(["octo/demo", *WINDOW]) == EXIT_OK
+    lines = [" ".join(line.split()) for line in capsys.readouterr().out.splitlines()]
+    assert "from pull request timelines outside (1 of 1) inside (not read)" in lines
+    assert "no human response so far not known –" in lines
+    assert "closed with no human comment not known –" in lines
+    text = " ".join(lines)
+    assert "1 timeline was cut after 500 events, the most that are read." in text
+    assert (
+        "Closed by a bot not known 1 of the inspected pull requests was closed after the " in text
+    )
+    assert transport.count("/timeline") == 5
+
+    assert main(["octo/demo", *WINDOW, "--json"]) == EXIT_OK
+    report = json.loads(capsys.readouterr().out)
+    group = report["groups"]["outside"]
+    assert (group["inspected"], group["responded"], group["no_response"]) == (1, 0, 0)
+    assert (group["response_unknown"], group["closed_human_comment_unknown"]) == (1, 1)
+    assert group["closed_no_human_comment"] == 0
+    assert group["share_closed_no_human_comment"] is None
+    assert report["sampling"]["outside"] == {
+        "inspected": 1,
+        "of": 1,
+        "cap": 40,
+        "no_timeline": 0,
+        "cut_timelines": 1,
+        "complete": False,
+        "stopped_by": "timeline_cap",
+    }
+
+    assert main(["compare", "octo/demo", *WINDOW, "--markdown"]) == EXIT_OK
+    row = capsys.readouterr().out.splitlines()[2].split(" | ")
+    assert (row[5], row[6]) == ("not known", "not known")
 
 
 def test_progress_is_silent_when_stderr_is_not_a_terminal(capsys, fake_network, transport):

@@ -288,7 +288,7 @@ unclear | guide | Don't hesitate to say that you used AI.
 unclear | guide | We will not ask whether you used AI.
 unclear | guide | We can't stop you from using AI.
 unclear | guide | We can't tell you not to use AI.
-unclear | guide | We do not want you to stop using AI.
+allowed | guide | We do not want you to stop using AI.
 unclear | guide | We do not want to ban AI tools.
 unclear | guide | We are not going to ban AI tools.
 unclear | guide | We have no plans to ban AI tools.
@@ -398,7 +398,7 @@ unclear | guide | Zapier does not restrict AI tools.
 unclear | guide | The gateway does not limit the use of AI models.
 unclear | guide | The plug-in does not restrict which language model you use.
 unclear | guide | Our API does not limit AI-generated content.
-unclear | guide | We are not against AI, but we do not accept AI-generated code.
+ban | guide | We are not against AI, but we do not accept AI-generated code.
 review | guide | We do not oppose AI tools, but low-effort AI pull requests will be closed.
 # What stands between the "not" and the verb does not hide the verb.
 ban | guide | Do not use AI tools.
@@ -412,6 +412,128 @@ ban | guide | AI-generated code is not accepted, partly because nobody can say w
 disclosure | guide | AI assistants are fine. Please say which one you used.
 disclosure | guide | You may use AI tools, but tell us which one you used.
 allowed | guide | AI assistants are fine. When you report a bug, say which compiler you used.
+
+## How far a "not" reaches
+# The next statement forbids what the first one names.
+ban | guide | We do not discourage AI tools; we forbid them.
+ban | guide | We do not discourage AI tools, we forbid them.
+ban | guide | We don't limit the use of AI tools: we ban it.
+ban | guide | We do not restrict AI tools — we prohibit them.
+ban | guide | We don't regulate the use of AI tools, and we disallow it.
+ban | guide | We do not object to AI tools, but we block them.
+ban | guide | We do not discourage AI tools; we ban them because of the open copyright question.
+ban | guide | We do not discourage AI tools, they are banned.
+ban | guide | We do not discourage the use of AI tools; it is forbidden.
+ban | guide | We do not limit AI-generated pull requests; we close them.
+ban | guide | This project does not discourage AI tools; it forbids them.
+ban | guide | We do not just discourage AI tools, we forbid them.
+ban | guide | AI tools are not discouraged, they are banned.
+ban | guide | We have nothing against AI tools, we just do not want them here.
+ban | guide | There is no ban on AI tools, but AI-generated code is not accepted.
+ban | guide | We do not restrict AI tools, and AI-generated code is not accepted.
+ban | guide | We do not discourage AI tools. We forbid them.
+ban | guide | We do not discourage the use of AI tools. It is forbidden.
+unclear | guide | We do not restrict AI tools. AI-generated code is not accepted.
+# Or it limits the use in part.
+unclear | guide | We do not ban AI tools, we discourage them.
+unclear | guide | We do not ban AI tools. We discourage them.
+unclear | guide | We do not ban AI tools, and you may use them only for tests.
+unclear | guide | We do not ban AI tools. We limit them to tests.
+unclear | guide | We do not restrict AI tools, but AI-generated tests are not accepted.
+# The "not" is about something else.
+ban | guide | We do not limit the size of pull requests, and AI-generated pull requests are not accepted.
+ban | guide | We do not restrict who can contribute, but AI-generated code is not allowed.
+ban | guide | We do not regulate your choice of editor, and you must not use AI tools.
+ban | guide | We have no objection to large pull requests, and AI-generated ones are not accepted.
+ban | guide | AI tools are forbidden, and pull requests are not limited in size.
+ban | guide | We do not discourage large patches and AI tools are forbidden.
+disclosure | guide | We do not limit the size of pull requests, and AI-generated code must be disclosed.
+allowed | guide | We do not limit the size of pull requests, and AI-generated code is welcome.
+unclear | guide | We do not limit the size of pull requests, and AI is a hot topic.
+unclear | guide | We do not restrict the discussion of AI tools.
+# Nothing takes the permission back.
+allowed | guide | We do not restrict editors, IDEs or AI tools.
+allowed | guide | We do not limit the size of pull requests or the use of AI tools.
+allowed | guide | We do not discourage AI tools, we encourage them.
+allowed | guide | We do not ban AI tools; we ban spam.
+allowed | guide | We do not ban AI tools, and you must run the tests.
+allowed | guide | We do not discourage AI tools, and if your patch is too big, we close it.
+allowed | guide | We do not discourage AI tools. If your patch is too big, we close it.
+allowed | guide | We do not reject patches because AI was used, we reject them because they are bad.
+allowed | guide | If you use AI tools, we do not mind, and you need not tell us.
+allowed | guide | We don't ban AI tools, and neither do we require you to disclose them.
+allowed | guide | We neither ban AI tools nor require disclosure.
+disclosure | guide | We do not mind AI tools, and when you use them, tell us so.
+disclosure | guide | We do not forbid AI tools, but when you use them, you must disclose it.
+review | guide | We do not ban AI tools, we only ask that you review the output.
+# The pronoun stands for something nearer.
+unclear | guide | We like AI tools. Your patch must be small or we reject it.
+unclear | guide | We do not discourage AI tools, but your patch must be small or we reject it.
+
+## A duty or a penalty that does not exist
+allowed | guide | You do not have to avoid AI tools.
+allowed | guide | You don't have to stay away from AI tools.
+allowed | guide | You need not steer clear of LLMs.
+allowed | guide | There is no need to avoid AI tools.
+allowed | guide | There's no need to refrain from using Copilot.
+unclear | guide | No need to keep AI out of your workflow.
+allowed | guide | We see no reason to stay away from AI tools.
+allowed | guide | We do not ask you to stay away from ChatGPT.
+allowed | guide | Nobody has to leave AI tools out of it.
+allowed | guide | Contributors are not required to stop using AI tools.
+allowed | guide | You no longer have to stay away from AI tools.
+allowed | guide | Nobody will penalize you for using AI tools.
+allowed | guide | You won't be penalised for using an LLM.
+unclear | guide | Nobody will ban you for using AI tools.
+unclear | guide | Using AI will not get you banned.
+unclear | guide | You will not be penalized for disclosing AI use.
+none | guide | You do not have to avoid the AI module in your tests.
+ban | guide | Using AI gets you banned.
+ban | guide | Stay away from AI tools.
+ban | guide | There is no need to discuss it: stay away from AI tools.
+ban | guide | You do not have to open an issue first. Avoid AI tools.
+ban | guide | You do not have to avoid AI tools, but AI-generated code is not accepted.
+ban | guide | You will not be penalized for using AI, but we do not accept AI-generated code.
+disclosure | guide | There is no need to avoid AI tools, but you must disclose their use.
+disclosure | guide | You will not be penalized for using AI, but you must disclose it.
+allowed | guide | There really is no need to avoid AI tools.
+allowed | guide | Outside contributors do not have to avoid AI tools.
+unclear | guide | Maintainers do not have to avoid AI tools.
+unclear | guide | Reviewers need not steer clear of LLMs.
+unclear | guide | We do not have to stay away from AI tools.
+unclear | guide | Students are not required to stop using AI tools.
+unclear | guide | Trusted contributors do not have to stay away from AI tools.
+unclear | guide | Trusted contributors will not be penalized for using AI.
+ban | guide | Trusted contributors do not have to avoid AI tools. Everyone else must not use AI.
+
+## "Mostly" before the rule, and "mostly" before the AI term
+ban | guide | We mostly close AI-generated pull requests.
+ban | guide | We mainly reject AI-generated code.
+ban | guide | We largely do not accept AI-generated code.
+ban | guide | We primarily turn away patches made with AI tools.
+ban | guide | We will predominantly refuse contributions written by AI.
+ban | guide | We chiefly close pull requests that were written by an LLM.
+ban | guide | Our maintainers mostly close AI-generated pull requests.
+ban | guide | We mostly ignore AI-generated pull requests.
+ban | guide | We largely throw away AI-generated patches.
+ban | guide | AI-generated pull requests are mostly closed.
+ban | guide | AI-generated code is largely not accepted.
+ban | guide | Mostly, we close AI-generated pull requests.
+ban | guide | Mostly, the use of AI tools is forbidden.
+ban | guide | For the most part, we do not accept AI-generated code.
+review | guide | Pull requests that are mostly AI-generated will be closed.
+review | guide | We close pull requests that are mainly written by AI.
+review | guide | We do not accept largely AI-generated code.
+review | guide | Code primarily generated by an LLM is not accepted.
+review | guide | Pull requests that are chiefly AI-generated will be closed.
+review | guide | We reject patches that predominantly consist of AI output.
+review | guide | Pull requests that rely mostly on AI tools are not accepted.
+review | guide | Contributions produced fully or mostly by AI are not permitted.
+review | guide | Do not submit code that is principally the work of an LLM.
+review | guide | We do not merge code that was largely copied from ChatGPT.
+unclear | guide | This section is mostly about AI-generated code, which we do not accept.
+unclear | guide | AI tools are mostly allowed.
+unclear | guide | You may mostly use AI tools.
 
 ## Rules with a limit, and phrases that limit nothing
 ban | guide | We do not accept AI-generated code at the moment.

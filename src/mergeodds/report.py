@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from . import __version__, policy
-from .collect import RepoData, describe_window
+from .collect import TIMELINE_EVENTS, RepoData, describe_window
 from .gates import FOUND, MENTIONED, NOT_FOUND, NOT_REQUIRED, evaluate
 from .github import GitHub, format_time, parse_time
 from .metrics import (
@@ -34,7 +34,9 @@ def build_report(data: RepoData, gh: GitHub, now: datetime) -> dict[str, Any]:
         groups[group_of(pr, options.extra_bots)].append(pr)
     by_number = {pr.number: pr for pr in data.pulls}
     details: dict[int, Detail] = {
-        number: detail_from_timeline(by_number[number], events, options.extra_bots)
+        number: detail_from_timeline(
+            by_number[number], events, options.extra_bots, partial=number in data.partial
+        )
         for number, events in data.timelines.items()
         if number in by_number
     }
@@ -48,8 +50,10 @@ def build_report(data: RepoData, gh: GitHub, now: datetime) -> dict[str, Any]:
         target = total if cap is None else min(total, max(0, cap))
         # Chosen pull requests for which GitHub has no timeline. They were tried.
         missing = sum(1 for pr in groups[name] if pr.number in data.no_timeline)
+        # Read up to the limit of events, and the thread goes on without a person's comment so far.
+        cut = sum(1 for pr in groups[name] if pr.number in details and details[pr.number].cut)
         if inspected >= total:
-            reason = None
+            reason = "timeline_cap" if cut else None
         elif inspected + missing < target:
             reason = data.stopped_by or "incomplete"
         elif cap == 0:
@@ -63,7 +67,8 @@ def build_report(data: RepoData, gh: GitHub, now: datetime) -> dict[str, Any]:
             "of": total,
             "cap": cap,
             "no_timeline": missing,
-            "complete": inspected >= total,
+            "cut_timelines": cut,
+            "complete": inspected >= total and not cut,
             "stopped_by": reason,
         }
     gates = evaluate(data, details)
@@ -119,6 +124,17 @@ def fmt_share(value: float | None) -> str:
 
 def _count_share(count: int, share: float | None) -> str:
     return f"{count:,}" if share is None else f"{count:,} ({fmt_share(share)})"
+
+
+def _of_known(count: int, inspected: int, unknown: int, share: str = "") -> str:
+    """``2 of 40``, and with a timeline that was cut ``2 of 39, 1 not known``."""
+    if not inspected:
+        return "–"
+    if not unknown:
+        return f"{count} of {inspected}{share}"
+    if unknown == inspected:
+        return "not known"
+    return f"{count} of {inspected - unknown}{share}, {unknown} not known"
 
 
 def _count(number: int, noun: str) -> str:
@@ -200,15 +216,15 @@ def render_text(report: dict[str, Any], width: int = 100) -> str:
         return f"{fmt_hours(stats['median_hours_to_first_response'])} (n={stats['responded']})"
 
     def unanswered(stats: dict[str, Any]) -> str:
-        if not stats["inspected"]:
-            return "–"
-        return f"{stats['no_response']} of {stats['inspected']}"
+        return _of_known(stats["no_response"], stats["inspected"], stats["response_unknown"])
 
     def silent(stats: dict[str, Any]) -> str:
-        if not stats["inspected"]:
-            return "–"
-        share = fmt_share(stats["share_closed_no_human_comment"])
-        return f"{stats['closed_no_human_comment']} of {stats['inspected']} ({share})"
+        return _of_known(
+            stats["closed_no_human_comment"],
+            stats["inspected"],
+            stats["closed_human_comment_unknown"],
+            f" ({fmt_share(stats['share_closed_no_human_comment'])})",
+        )
 
     def authors_merged(stats: dict[str, Any]) -> str:
         if not stats["authors"]:
@@ -310,7 +326,7 @@ def _sampling_notes(report: dict[str, Any]) -> list[str]:
             )
         elif info["stopped_by"] == "not_requested":
             notes.append("Timelines were not read (--sample 0).")
-        else:
+        elif info["stopped_by"] != "timeline_cap":
             notes.append(f"{info['inspected']} of {info['of']} outside pull requests were read.")
         if info.get("no_timeline"):
             notes.append(
@@ -319,6 +335,13 @@ def _sampling_notes(report: dict[str, Any]) -> list[str]:
             )
         if not api["authenticated"] and info["stopped_by"] in ("rate_limit", "sample_cap"):
             notes.append("Set GITHUB_TOKEN to read all of them.")
+    cut = sum(report["sampling"][name]["cut_timelines"] for name in (OUTSIDE, INSIDE))
+    if cut:
+        notes.append(
+            f"{_count(cut, 'timeline')} {'was' if cut == 1 else 'were'} cut after "
+            f"{TIMELINE_EVENTS} events, the most that are read. No person had commented up to "
+            "there, so whether somebody did later is not known."
+        )
     return notes
 
 
@@ -396,12 +419,26 @@ def compare_row(report: dict[str, Any]) -> list[str]:
     stats = report["groups"][OUTSIDE]
     gates = report["gates"]
     inspected = stats["inspected"]
-    if inspected:
-        median = fmt_hours(stats["median_hours_to_first_response"])
-        first = f"{median} ({stats['responded']}/{inspected} answered)"
-        silent = f"{fmt_share(stats['share_closed_no_human_comment'])} (n={inspected})"
-    else:
-        first = silent = "–"
+
+    def timeline_cell(value: str, unknown: int, count: str) -> str:
+        """``count`` has a {} for the number of pull requests where the answer is known."""
+        if not inspected:
+            return "–"
+        if unknown == inspected:
+            return "not known"
+        cut = f", {unknown} not known" if unknown else ""
+        return f"{value} ({count.format(inspected - unknown)}{cut})"
+
+    first = timeline_cell(
+        fmt_hours(stats["median_hours_to_first_response"]),
+        stats["response_unknown"],
+        f"{stats['responded']}/{{}} answered",
+    )
+    silent = timeline_cell(
+        fmt_share(stats["share_closed_no_human_comment"]),
+        stats["closed_human_comment_unknown"],
+        "n={}",
+    )
     verdict = gates["ai_policy"]["status"]
     return [
         report["repo"],
@@ -441,4 +478,9 @@ def render_compare(reports: list[dict[str, Any]], markdown: bool = False) -> str
             "out. n is the number of pull requests a timeline cell is based on. The first-response "
             "median covers the answered ones."
         )
+        if any(r["sampling"][OUTSIDE]["cut_timelines"] for r in reports if r.get("sampling")):
+            lines.append(
+                f"Not known: the timeline was cut after {TIMELINE_EVENTS} events, the most that "
+                "are read, before a person had commented."
+            )
     return "\n".join(lines) + "\n"

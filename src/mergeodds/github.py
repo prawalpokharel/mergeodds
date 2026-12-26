@@ -157,6 +157,26 @@ def _next_link(headers: dict[str, str]) -> str | None:
     return match.group(1) if match else None
 
 
+_REPOSITORY = re.compile(r"^/(?:repos/[^/]+/[^/]+|repositories/\d+)(?=/|$)", re.IGNORECASE)
+
+
+def _which_page(url: str) -> tuple[Any, ...]:
+    """What tells one page of a list from another, however its address is written.
+
+    GitHub's first page has no ``page`` parameter, and its links name a repository
+    by its id. ``/repos/octo/demo/pulls`` and ``/repositories/7/pulls?page=1`` are
+    the same page.
+    """
+    try:
+        parts = urllib.parse.urlsplit(url)
+    except ValueError:
+        return (url,)
+    query = sorted(urllib.parse.parse_qsl(parts.query, keep_blank_values=True))
+    page = next((value for key, value in query if key == "page"), "1")
+    rest = tuple((key, value) for key, value in query if key != "page")
+    return _REPOSITORY.sub("", parts.path), page.lstrip("0") or "1", rest
+
+
 def _number(value: str | None) -> float | None:
     """The number in a header, or None when it is missing or is something else."""
     try:
@@ -577,20 +597,23 @@ class GitHub:
         A link back to a page that was already read would never end, because that
         page comes from the cache. The rest of the list is then unknown, so this is
         an error and not the end of the list.
+
+        ``max_pages`` ends the reading early. The last response then still has a
+        ``next_url``, and the caller has to say that the list goes on.
         """
         rule = {"slim": slim, "max_age": max_age, "fetched_after": fetched_after}
         response = self.get(path, params, **rule)
         pages = 1
         yield response
-        followed = {response.url}
+        followed = {_which_page(response.url)}
         while response.next_url and (max_pages is None or pages < max_pages):
-            if response.next_url in followed:
+            if _which_page(response.next_url) in followed:
                 raise UnexpectedAnswer(
                     f"page {pages} of the list at {response.url} names a page as the next one "
                     f"that was already read: {response.next_url}",
                     url=response.url,
                 )
-            followed.add(response.next_url)
+            followed.add(_which_page(response.next_url))
             response = self.get(response.next_url, **rule)
             pages += 1
             yield response

@@ -376,6 +376,58 @@ def test_events_without_a_time_or_a_login_are_skipped():
     assert detail.first_response_at is None
 
 
+# ------------------------------------------- a timeline that was not read to its end
+
+
+def test_silence_in_a_part_of_a_timeline_is_not_silence():
+    events = [event("commented", n, "ci[bot]", "Bot") for n in range(1, 4)]
+    whole = detail_from_timeline(pull(), events)
+    part = detail_from_timeline(pull(), events, partial=True)
+    assert whole.first_response_at is None and part.first_response_at is None
+    assert (whole.cut, part.cut) == (False, True)
+
+
+def test_a_part_that_holds_a_comment_of_a_person_is_enough():
+    detail = detail_from_timeline(pull(), [event("commented", 2, "maintainer")], partial=True)
+    assert detail.first_response_at == at(2)
+    assert not detail.cut
+
+
+def test_the_close_in_a_part_is_the_last_one_only_when_its_date_fits():
+    closed = [event("closed", 3, "maintainer"), event("reopened", 9, "newcomer")]
+    # GitHub says that the pull request was closed at 40 hours. That close was not read.
+    early = detail_from_timeline(pull(closed=40), closed, partial=True)
+    assert (early.closed_by, early.closed_by_kind) == (None, "unread")
+    # GitHub can write the event a second after the date of the pull request.
+    second = 1 / 3600
+    late = event("closed", 40 + second, "stale[bot]", "Bot")
+    found = detail_from_timeline(pull(closed=40), [*closed, late], partial=True)
+    assert (found.closed_by, found.closed_by_kind) == ("stale[bot]", "bot")
+    # A timeline that was read to its end needs no such check.
+    whole = detail_from_timeline(pull(closed=40), closed)
+    assert (whole.closed_by, whole.closed_by_kind) == ("maintainer", "other")
+
+
+def test_an_open_or_merged_pull_request_has_no_close_that_is_missing():
+    bot = [event("commented", 1, "ci[bot]", "Bot")]
+    assert detail_from_timeline(pull(), bot, partial=True).closed_by_kind is None
+    assert detail_from_timeline(pull(merged=9), bot, partial=True).closed_by_kind is None
+
+
+def test_a_close_at_the_end_of_a_part_may_have_been_taken_back():
+    minutes = 1 / 60
+    close = event("closed", 5, "maintainer")
+    # The reopen that would make it a slip could be the next event, which was not read.
+    open_again = detail_from_timeline(pull(), [close], partial=True)
+    assert open_again.first_response_at is None and open_again.cut
+    # Something that happened 11 minutes later was read, and no reopen before it.
+    stood = [close, event("commented", 5 + 11 * minutes, "ci[bot]", "Bot")]
+    assert detail_from_timeline(pull(), stood, partial=True).first_response_at == at(5)
+    # The close is the one that stands today.
+    final = detail_from_timeline(pull(closed=5), [close], partial=True)
+    assert (final.first_response_at, final.closed_by_kind) == (at(5), "other")
+
+
 # --------------------------------------------------------------------- stats
 
 
@@ -425,6 +477,37 @@ def test_group_stats_counts_and_shares():
     assert stats.closed_no_human_comment == 1
     assert stats.closed_no_human_comment_by == {"author": 1}
     assert stats.share_closed_no_human_comment == 0.25
+
+
+def test_group_stats_leave_open_what_a_cut_timeline_does_not_show():
+    bot = event("commented", 1, "ci[bot]", "Bot")
+    pulls = [pull(1, closed=9), pull(2, closed=9), pull(3), pull(4, merged=9), pull(5, closed=2)]
+    details = {
+        1: detail_from_timeline(pulls[0], [bot, event("closed", 9, "newcomer")]),
+        2: detail_from_timeline(pulls[1], [bot], partial=True),
+        3: detail_from_timeline(pulls[2], [bot], partial=True),
+        4: detail_from_timeline(pulls[3], [event("commented", 3, "maintainer")], partial=True),
+        # A person closed it. Whether somebody wrote a comment later is not known.
+        5: detail_from_timeline(pulls[4], [event("closed", 2, "maintainer")], partial=True),
+    }
+    stats = group_stats(OUTSIDE, pulls, details)
+    assert (stats.inspected, stats.responded, stats.no_response) == (5, 2, 1)
+    assert stats.response_unknown == 2
+    assert stats.median_hours_to_first_response == 2.5
+    assert stats.closed_unmerged_inspected == 3
+    assert stats.closed_no_human_comment == 1
+    assert stats.closed_human_comment_unknown == 2
+    assert stats.closed_no_human_comment_by == {"author": 1}
+    # One of the three where it is known.
+    assert stats.share_closed_no_human_comment == 0.3333
+
+
+def test_a_share_of_nothing_known_is_no_share():
+    only = pull(1, closed=9)
+    detail = detail_from_timeline(only, [event("commented", 1, "ci[bot]", "Bot")], partial=True)
+    stats = group_stats(OUTSIDE, [only], {1: detail})
+    assert stats.share_closed_no_human_comment is None
+    assert (stats.no_response, stats.response_unknown) == (0, 1)
 
 
 def test_group_stats_of_nothing():

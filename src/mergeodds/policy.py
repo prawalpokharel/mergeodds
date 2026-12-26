@@ -11,7 +11,7 @@ from __future__ import annotations
 import bisect
 import html
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from functools import cached_property
 
@@ -59,6 +59,11 @@ KIND_PR_TEMPLATE = "pr_template"
 
 # --------------------------------------------------------------------- terms
 
+# What can stand behind the name of the model with a capital letter: "Claude Code", "Claude Policy".
+_CLAUDE_PRODUCT = (
+    r"(?:Code|Opus|Sonnet|Haiku|Fable|AI|Desktop|Agents?|Instant|API|Max|Pro|Skills?|Plugins?"
+    r"|Polic(?:y|ies)|Usage|Use|Rules?|Guid(?:e|elines|ance))\b"
+)
 _AI = (
     r"(?:\bA\.?I\b\.?|\bLLMs?\b|\bGen[- ]?AI\b|\b(?:large )?language models?\b"
     r"|\bgenerative (?:AI|artificial intelligence|tools?|models?|tooling)\b"
@@ -66,7 +71,7 @@ _AI = (
     r"|\bGPT-?\d[\w.]*\b|\bTabnine\b|\bCodeWhisperer\b|\bCodeium\b|\bDeepSeek\b"
     r"|\bneural net(?:work)?s?\b|\bmachine[- ]learning (?:tools?|models?|systems?)\b"
     # Claude, but not a person such as "Claude Bernard".
-    r"|\bClaude\b(?!\s+(?!(?:Code|Opus|Sonnet|Haiku|Fable|AI|Desktop|Agent)\b)(?-i:[A-Z][a-z]))"
+    rf"|\bClaude\b(?!\s+(?!{_CLAUDE_PRODUCT})(?-i:[A-Z][a-z]))"
     r"|\b(?:machine|bot|computer|ML)[- ](?:generated|written|authored|produced|made|assisted)\b"
     r"|\bcoding (?:agents?|assistants?)\b|\b(?:autonomous|software|LLM) agents?\b|\bagentic\b"
     r"|\bchat ?bots?\b"
@@ -529,9 +534,25 @@ _REVIEW_MISSING = re.compile(
     rf"(?:looked|read|reviewed|checked|tested|verified|understood|understands)\b|{_UNCHECKED}",
     re.IGNORECASE,
 )
-_QUANTITY_BEFORE = re.compile(
-    r"\b(?:substantially|significantly|extensively|heavily|wholesale|primarily|mostly|largely"
-    r"|predominantly|mainly)\b(?!.*,\s)",
+_QUANTITY = (
+    r"(?:substantially|significantly|extensively|heavily|wholesale|primarily|mostly|largely"
+    r"|predominantly|mainly|chiefly|principally|overwhelmingly|for\s+the\s+most\s+part)"
+)
+# How much of the work is by AI, read up to the AI term: "mostly AI-generated", "written largely
+# by an LLM", "that rely heavily on AI tools".
+_MOSTLY_BY_AI = re.compile(
+    rf"\b{_QUANTITY}(?!,\s+(?!or\b|and\b))(?:[\s,/-]+(?:or|and|\w+ly|{_MADE}|an?|the|any|some|other|various|such|generative|modern"
+    r"|autonomous|agentic|external|by|with|of|from|on|upon|using|via|through|in|to|rel(?:y|ies|ied|ying)"
+    r"|depend(?:s|ed|ent|ing)?|based|built|consist(?:s|ed|ing)?|comprised|defer(?:s|red|ring)?|use[sd]?|driven"
+    r"|done|copied|pasted|taken|work|outputs?|products?|results?|help|aid|assistance))*[\s(\[\"'`]*$",
+    re.IGNORECASE,
+)
+_QUANTITY_BEFORE = re.compile(rf"\b{_QUANTITY}\b(?!.*,\s)", re.IGNORECASE)
+# "We mostly close AI-generated pull requests" says what usually happens.
+_RULE_COMES_NEXT = re.compile(
+    r"\s+(?:(?:will|would|shall|do|does|also|\w+ly)\s+){0,2}(?:not|never|don['’]t|won['’]t|cannot|can['’]t|close"
+    r"|reject|refuse|decline|ban|forbid|prohibit|disallow|outlaw|block|delete|remove|revert|avoid"
+    r"|ignore|discard|dismiss|throw\s+(?:away|out)|turn\s+(?:away|down|back)|send\s+back|say\s+no)\b",
     re.IGNORECASE,
 )
 _SIZE_BEFORE = re.compile(
@@ -1077,6 +1098,8 @@ _NOT_REQUIRED = re.compile(
     r"no (?:\w+ )?disclosure|no (?:\w+ )?disclosure (?:rule|requirement|polic)\w*"
     r"|(?:do|does|will)\s+not\s+(?:\w+\s+)?(?:require|ask|expect|need)|(?:don't|doesn't|won't)\s+"
     r"(?:\w+\s+)?(?:require|ask|expect|need)"
+    r"|(?:nor|neither)\s+(?:(?:do|does|will)\s+(?:we|I|it|they|(?:the|this|our)\s+\w+)\s+)?(?:\w+\s+)?(?:require|ask|expect|need)"
+    r"|(?:(?:do|does|will)\s+not|don't|doesn't|won't)\s+(?:[\w'-]+\s+){1,8}?or\s+(?:\w+ly\s+)?(?:require|ask|expect)"
     r"|disclosure (?:is |was )?not|(?:don't|do not|doesn't|does not) (?:need|have) to"
     r"|no longer (?:\w+ )?(?:requir\w*|ask\w*|expect\w*|need\w*|necessary|mandatory|obliged|ha(?:ve"
     r"|s) to|must)"
@@ -1408,7 +1431,8 @@ _NOT_BE_DONE = (
 _CASES = r"(?:\w+\s+)?(?:cases|situations|instances|circumstances)"
 _AS_A_RULE = (
     r"(?:typically|usually|generally(?:\s+speaking)?|normally|commonly|ordinarily|routinely|customarily|habitually"
-    r"|mostly|mainly|largely|primarily|chiefly|for\s+the\s+most\s+part|most\s+of\s+the\s+time"
+    r"|mostly|mainly|largely|primarily|chiefly|predominantly|principally|overwhelmingly"
+    r"|for\s+the\s+most\s+part|most\s+of\s+the\s+time"
     r"|on\s+the\s+whole|in\s+general|as\s+a\s+(?:general\s+)?rule"
     r"|probably|presumably|(?<!more )(?<!less )likely"
     r"|(?:almost|nearly|virtually|practically)\s+(?:always|certainly)"
@@ -1622,7 +1646,7 @@ RULES: tuple[Rule, ...] = (
         rf"(?:'ll|’ll| will)?\s+(?:(?:{_AS_A_RULE}|{_SOME_OF_THE_TIME}|{_ADVERB}|shall|do|does|can"
         r"|must"
         r"|(?:have|has|need|needs|tends?)\s+to)\s+|\w+\s+(?:and|or)\s+){0,2}?"
-        r"(?:forbids?|bans?|prohibits?|disallows?|rejects?"
+        r"(?:forbids?|bans?|prohibits?|disallows?|outlaws?|rejects?"
         rf"|(?:refuses?|declines?)(?!\s+to\s+{_RESTRICT}\b)"
         r"|(?:have|has)\s+(?:\w+\s+)?(?:forbidden|banned|prohibited|disallowed)"
         r"|(?:(?:have|has)\s+)?(?:decided|voted|agreed|chose|chosen|resolved)\s+"
@@ -1639,7 +1663,7 @@ RULES: tuple[Rule, ...] = (
         # "We will close AI-generated pull requests."
         r"|\b(?:we|I|(?:the )?maintainers?)(?:'ll|’ll)?\s+"
         rf"(?:(?:will|shall|do|tend\s+to|{_AS_A_RULE}"
-        rf"|{_SOME_OF_THE_TIME}|{_ADVERB})\s+){{0,3}}?(?:close|revert|delete|remove)\s+"
+        rf"|{_SOME_OF_THE_TIME}|{_ADVERB})\s+){{0,3}}?(?:close|revert|delete|remove|block)\s+"
         rf"(?:(?:any|all|every|such|the|these|those)\s+)?(?:{_AI}|{_SENT_WORK}\s+(?:that\s+(?:is|are|was|were)\s+)?"
         rf"(?:\w+ly\s+)?{_MADE}\s+(?:by|with|using|via)\s+(?:an?\s+|the\s+)?{_AI})",
     ),
@@ -1784,7 +1808,8 @@ RULES: tuple[Rule, ...] = (
         rf"|{_AI}[^.;]{{0,60}}?\b(?:goes|go|land|lands|ends?\s+up)\s+(?:\w+\s+)?(?:to|in|into)\s+the\s+"
         r"(?:bin|trash|garbage)\b"
         # "Submitting LLM-written code gets you blocked", "... means that we close it"
-        rf"|{_AI}[^.;]{{0,60}}?\b(?:(?:will\s+)?gets?|(?:will\s+)?means?(?:\s+that)?)\s+"
+        rf"|{_AI}[^.;]{{0,60}}?(?<!not )(?<!n't )(?<!never )"
+        r"\b(?:(?:will\s+)?gets?|(?:will\s+)?means?(?:\s+that)?)\s+"
         r"(?:you|it|them|that|this|(?:your|the|a)\s+(?:\w+\s+){1,2}?)\s*(?:(?:is|are|will\s+be|being)\s+)?"
         r"(?:closed|rejected|declined|refused|blocked|banned|reverted|removed|turned\s+(?:away|down))\b"
         rf"|{_AI}[^.;]{{0,80}}?\b(?P<unread>(?:is|are|will)\s+(?:not|never)\s+(?:be\s+)?(?:\w+ly\s+)?"
@@ -4077,8 +4102,11 @@ def _ban_or_conditional(
             return CONDITIONAL
         # Strictly before the term, so "large language models" is not a quantity.
         ahead = text[max(0, first.start() - _QUALIFIER_BEFORE) : first.start()]
-        if _QUANTITY_BEFORE.search(ahead):
+        if _MOSTLY_BY_AI.search(ahead):
             return CONDITIONAL
+        mostly = _QUANTITY_BEFORE.search(ahead)
+        if mostly is not None and not _RULE_COMES_NEXT.match(ahead, mostly.end()):
+            return NARROW
         if _SIZE_BEFORE.search(ahead):
             return NARROW
     penalty = _PERSON_PENALTY.search(text)
@@ -4923,9 +4951,30 @@ _THEY = re.compile(
     re.IGNORECASE,
 )
 _USE_THEM = re.compile(
-    r"\b(use|using|accept|allow|permit|take|merge"
-    r"|(?:want|reject|close|refuse|decline|ban|turn\s+(?:away|down)|send\s+back|keep)"
-    r"(?=\s+\w+(?!\s+(?:if|when|open|as)\b)))\s+(?:them|it|those)\b",
+    r"\b(?P<verb>use|using|accept|allow|permit|take|merge"
+    rf"|(?:want|send\s+back|keep|(?:reject|close|refuse|decline|turn\s+(?:away|down)|{_RESTRICT})s?)"
+    r"(?=\s+\w+(?!\s+(?:if|when|open|as)\b)))\s+(?P<what>them|it|those)\b",
+    re.IGNORECASE,
+)
+# "This project does not discourage AI tools; it forbids them."
+_IT_RULES = re.compile(
+    r"^(?P<front>\W*(?:(?:instead|rather|in\s+fact|and|so|but)\s*,?\s+)?)(?:it|they)"
+    rf"(?=\s+(?:\w+ly\s+|also\s+|just\s+)?(?:reject|refuse|{_RESTRICT})s?\s+(?:them|it|those)\b)",
+    re.IGNORECASE,
+)
+_PROJECT_SPEAKS = re.compile(_SPEAKS_FOR_IT, re.IGNORECASE)
+_FINITE = (
+    r"(?:(?:is|are|was|were|will|would|may|might|can|could|must|should|shall|do|does|has|have|cannot"
+    r"|needs?|requires?)\b|\w+n['’]t\b)"
+)
+# "If your patch is too big, we reject it", "spam is another matter, and we block it": the
+# pronoun stands for something in its own clause, and not for the AI use named before it.
+_NEARER = re.compile(
+    rf"\b(?:{_SENT_WORK}|issues?|bugs?|reports?|requests?|tests?|features?|files?|comments?|questions?|ideas?|spam)\b"
+    r"|(?:^|[,;:]|\b(?:if|when(?:ever)?|once|unless|or|and|but|because|since|as)\b)\W*"
+    r"(?!(?:(?:the|this|our)\s+)?(?:project|team|maintainers?|polic(?:y|ies)|rules?|community|committee)\b)"
+    r"(?:(?!(?:we|I|you|they|it|this|that|these|those|there|maintainers?|contributors?|people|nobody|everyone|not)\b)"
+    rf"[\w'’-]+\s+){{1,6}}?{_FINITE}",
     re.IGNORECASE,
 )
 _THEY_CANNOT = re.compile(
@@ -4974,9 +5023,100 @@ def _name_again(text: str, before: str) -> str:
         return text
     if not _AI_USE.search(before):
         return text
+    if _PROJECT_SPEAKS.search(before):
+        text = _IT_RULES.sub(lambda m: f"{m['front']}we", text, count=1)
     text = _THEY.sub(lambda m: f"{m['front']}AI{m['be'].replace('’', chr(39))}", text, count=1)
     text = _THEY_CANNOT.sub(lambda m: f"{m['front']}AI", text, count=1)
-    return _USE_THEM.sub(r"\1 AI", text, count=1)
+    named = _USE_THEM.search(text)
+    if named is None:
+        return text
+    verb = named["verb"].lower()
+    if verb not in ("use", "using") and _NEARER.search(text, 0, named.start()):
+        return text
+    # "We do not reject patches because AI was used, we reject them because they are bad."
+    if re.search(
+        rf"(?:\b(?:not|never)|n['’]t)\s+(?:\w+\s+){{0,2}}?{verb}\b", before, re.IGNORECASE
+    ):
+        return text
+    ai = "AI" if named["what"].lower() == "it" else "AI tools"
+    return f"{text[: named.end('verb')]} {ai}{text[named.end() :]}"
+
+
+# "We do not discourage AI tools", "we have nothing against big patches": the "not" reaches to
+# the end of its own statement. The next one can say the opposite ("we forbid them") or turn to
+# something else ("AI-generated ones are not accepted").
+_SETS_NO_LIMIT = re.compile(
+    rf"(?:\b(?:not|never|cannot|no\s+longer|neither)|n['’]t)\s+(?:(?:\w+\s+){{0,3}}?(?:{_RESTRICT}|{_RESTRICTED}"
+    r"|mind|care|matter|reject(?:ed)?|refused?|closed?|declined?|turn(?:ed)?\s+(?:away|down)|stop(?:ped)?"
+    r"|prevent(?:ed)?|keep|deter)\b|(?:\w+\s+)?(?:opposed|against|hostile|an?\s+(?:problem|issue))\b)"
+    rf"|\b(?:refuse|decline)s?\s+to\s+{_RESTRICT}\b"
+    r"|\bno\s+(?:\w+\s+)?(?:objections?|problems?|issues?|limits?|restrictions?|bans?|prohibitions?"
+    r"|(?:rules?|polic(?:y|ies))\s+against)\b|\bnothing\s+against\b"
+    r"|\b(?:nobody|no\s+one)\s+(?:\w+\s+)?(?:minds|cares)\b",
+    re.IGNORECASE,
+)
+_STATEMENT_BEGINS = re.compile(
+    r"(?:\s*[,:]\s+(?:(?:and|so(?!\s+that\b)|yet|though|although)\s+)?|\s+(?:and|so(?!\s+that\b)|yet|though|although)\s+)"
+    r"(?=(?:(?:instead|rather|also|then|therefore|still|actually|indeed|in\s+fact)\s*,?\s+)?"
+    # "we forbid them", "it is forbidden"
+    r"(?:(?:we|I|you|they|it|this|that|these|those|there|nobody|no\s+one|everyone|anyone)\s+"
+    r"(?!(?:who|that|which)\b)[\w'’]+"
+    # "AI-generated pull requests are not accepted"
+    r"|(?:(?!(?:that|which|who|whom|whose|if|when|whenever|unless|because|since|as|than|while|whether|where"
+    r"|what|how|why|do|does|did|not|nor|neither|never)\b)[\w'’`./-]+\s+){1,9}?"
+    rf"{_FINITE}"
+    r"|please\s+\w+)"
+    r"|(?<=[,:]\s)(?:do\s+not|don['’]t|never)\s+\w+"
+    # "... and if your patch is too big, we close it"
+    r"|(?:(?<=\band\s)|(?<=:\s))(?:if|when(?:ever)?|once|unless)\s+\w+)",
+    re.IGNORECASE,
+)
+_HAS_A_VERB = re.compile(
+    rf"\b(?:we|I|you|they|it)\s+\w+|{_FINITE}|\bno(?:thing|body)?\b", re.IGNORECASE
+)
+# "If you use AI and it helps, we do not mind", "..., but when you use it, you must say so": what
+# comes after the comma belongs to the condition before it.
+_OPEN_CONDITION = re.compile(
+    r"(?:^|:|\b(?:and|but|so|yet)\b)\W*(?:even\s+)?(?:if|when(?:ever)?|while|although|though|because|since|as"
+    r"|unless|until|whether|where|once|after|before|given)\b",
+    re.IGNORECASE,
+)
+
+
+def _statements(clause: str) -> list[tuple[int, str]]:
+    """The statements of a clause that says what is not limited, with where each begins.
+
+    Any other clause is returned whole.
+    """
+    if not _SETS_NO_LIMIT.search(clause):
+        return [(0, clause)]
+    statements = []
+    start = 0
+    for match in _STATEMENT_BEGINS.finditer(clause):
+        said = clause[start : match.start()]
+        if _OPEN_CONDITION.search(said.rpartition(",")[2]) or not _HAS_A_VERB.search(said):
+            continue
+        statements.append((start, said))
+        start = match.end()
+    statements.append((start, clause[start:]))
+    return statements
+
+
+# "We discourage AI", once the pronoun is named.
+_RESTRAINS_AI = re.compile(
+    r"(?<!\bnot )(?<!n't )(?<!n’t )(?<!\bnever )(?<!\bto )"
+    rf"\b(?:{_RESTRICT}|reject|refuse|close|decline)s?\s+(?:(?:the|their|any)\s+)?(?:(?:use|usage)\s+of\s+)?{_AI}",
+    re.IGNORECASE,
+)
+
+
+def _seems_to_limit_ai(clause: str) -> bool:
+    """True for "we discourage AI" or "use AI only for tests", where no rule matched."""
+    if not _AI_RE.search(clause):
+        return False
+    return bool(
+        _RESTRAINS_AI.search(clause) or _SETS_LIMIT.search(_NO_RESTRICTION.sub(" ", clause))
+    )
 
 
 def _categories(
@@ -5008,7 +5148,14 @@ def _categories(
     )
     before = ""
     permitted: int | None = None
-    for begin, part in _clauses(text):
+    # The permissions that only say what is not limited: "we do not discourage AI tools".
+    unlimited: set[tuple[str, str]] = set()
+    parts = [
+        (begin + offset, part, offset > 0)
+        for begin, whole in _clauses(text)
+        for offset, part in _statements(whole)
+    ]
+    for begin, part, goes_on in parts:
         clause, before = _name_again(part, before), part
         item = None
         if item_start is not None and begin < item_start < begin + len(clause):
@@ -5016,12 +5163,22 @@ def _categories(
         got = _clause_categories(
             clause, kind, has_term, in_context, names, two_answers, agent_disclosure, item
         )
+        if unlimited and any(c == BAN or r == "permit-other-condition" for c, r in got):
+            # "We do not discourage AI tools, we forbid them", "..., use them only for tests"
+            found = [item for item in found if item not in unlimited]
+            permitted = None
+        if _SETS_NO_LIMIT.search(clause):
+            unlimited.update(item for item in got if item[0] == ALLOWED)
         contrast = _CONTRAST.search(text, max(0, begin - 12), begin)
         if (
             permitted is not None
             and not got
             and not _NOTHING_NEEDED.search(clause)
-            and (contrast or _CONTRAST_LIMITS.search(clause))
+            and (
+                contrast
+                or (not goes_on and _CONTRAST_LIMITS.search(clause))
+                or _seems_to_limit_ai(clause)
+            )
         ):
             # "AI is fine, but keep the patch small": a condition that no rule reads, so the
             # sentence is shown and does not count as a plain permission.
@@ -5037,7 +5194,8 @@ def _categories(
 # After a permission: "but we expect two things:", "AI is fine; don't overdo it".
 _CONTRAST = re.compile(r"\b(?:but|however|whereas)\b", re.IGNORECASE)
 _NOTHING_NEEDED = re.compile(
-    r"\b(?:do(?:es)?\s+not|don['’]t|doesn['’]t|not|no)\s+(?:have|need|required?|matter|obliged)\b"
+    r"\b(?:do(?:es)?\s+not|don['’]t|doesn['’]t|not|no)\s+(?:have|need|required?|matter|obliged|ask|care|mind)\b"
+    r"|\bneed(?:\s+not|n['’]t)\b"
     # "... but the same standards apply as for any other patch"
     r"|\b(?:the|our|all)\s+(?:same|usual|normal|other)\s+(?:[\w-]+\s+){0,2}?(?:standards?|rules?|bar|requirements?"
     r"|process|criteria|guidelines?|checks|expectations)\b",
@@ -5313,6 +5471,14 @@ _TO_THE_TOOL = re.compile(
     r"|repo\w*|codebase|assist|workflows?|coding|code|programming|today['’]s|current|latest|smart|an)\b)*",
     re.IGNORECASE,
 )
+# "We do not limit the size of pull requests written with AI", "... the discussion of AI tools":
+# no word about whether AI may be used.
+_A_MEASURE_OF = re.compile(
+    r"\b(?!(?:use|usage|uses|using|kinds?|types?|forms?|sorts?|submissions?|inclusion|contributions?|any|all|some|most|none"
+    r"|many|each|either|both|parts?|pieces?|means|help|outputs?|instead|because|out|inside|outside|made|composed)\b)"
+    r"[\w'’-]+\s+of\b",
+    re.IGNORECASE,
+)
 _NEXT_OBJECT = re.compile(
     r",|;|\b(?:and|or|including|like|such\s+as|as\s+well\s+as|e\.g\.)", re.IGNORECASE
 )
@@ -5323,8 +5489,11 @@ _NOT_TAKEN = re.compile(
 )
 
 
-def _permits_ai_work(clause: str, hit: re.Match[str]) -> bool:
-    """False when the verb of a permission is about something else than AI work."""
+def _permits_ai_work(clause: str, hit: re.Match[str], restriction: bool) -> bool:
+    """False when the verb of a permission is about something else than AI work.
+
+    ``restriction`` is true for "we do not limit ...", which permits only what it names.
+    """
     kind = next((k for k in ("what", "taken", "used") if hit.groupdict().get(k) is not None), None)
     if kind is None:
         return True
@@ -5334,7 +5503,9 @@ def _permits_ai_work(clause: str, hit: re.Match[str]) -> bool:
     if gap.strip().lower() == "that":
         return False
     objects = _NEXT_OBJECT.split(gap)
-    checked = objects[-1:] if kind == "used" else [objects[0], objects[-1]]
+    if restriction and _A_MEASURE_OF.search(objects[-1]):
+        return False
+    checked = objects[-1:] if restriction or kind == "used" else [objects[0], objects[-1]]
     for words in checked:
         ends = [work.end() for work in _PERMITTED_WORK.finditer(words)]
         if not _TO_THE_TOOL.fullmatch(words, ends[-1] if ends else 0):
@@ -5797,7 +5968,7 @@ def _clause_categories(
                 continue
             if _ELSEWHERE.search(clause) or _ONLY_FOR_TEXT.search(clause):
                 continue
-            if not _permits_ai_work(clause, hit):
+            if not _permits_ai_work(clause, hit, rule.id == "permit-not-banned"):
                 continue
             named = [
                 term for term in _AI_RE.finditer(clause, item or 0) if term.end() > hit.start()
@@ -5952,7 +6123,9 @@ _CONTRARY_TO = re.compile(
 # "We take neither AI-generated nor AI-assisted work" says "no AI-generated or AI-assisted work".
 _NEITHER_NOR = re.compile(
     r"(?<!encourage )(?<!recommend )(?<!require )(?<!support )(?<!endorse )(?<!promote )"
-    rf"\bneither\s+(?=(?:(?!nor\b)[\w'’-]+\s+){{0,3}}?{_AI})(?P<one>[^.;:,]{{1,80}}?),?\s+nor\s+",
+    rf"\bneither\s+(?=(?:(?!nor\b)[\w'’-]+\s+){{0,3}}?{_AI})(?P<one>[^.;:,]{{1,80}}?),?\s+nor\s+"
+    # "we neither ban AI tools nor require disclosure" joins two verbs
+    r"(?!(?:\w+ly\s+)?(?:require|ask|expect|need|demand|insist|mandate)\b)",
     re.IGNORECASE,
 )
 
@@ -5968,6 +6141,99 @@ def _regardless(match: re.Match[str]) -> str:
     if match["all"] is not None:
         return "regardless"
     return "regardless of the " if match["thing"] else "regardless of "
+
+
+# "You do not have to stay away from AI tools", "there is no need to avoid them": a duty that does
+# not exist limits nothing.
+_ANYONE = (
+    r"(?:you|anyone|anybody|people|them|everyone"
+    r"|(?:(?:our|the|all|any|every|other|outside|external)\s+){0,2}(?:contributors?|authors?|submitters?))"
+)
+_NO_DUTY = (
+    rf"(?:\b(?P<who>{_ANYONE}|we|I|they)\s+(?:(?:really|certainly|also|still)\s+)?"
+    r"|\b(?:there|it)(?:\s+(?:\w+ly\s+)?is|['’]s)\s+(?:\w+ly\s+)?)?"
+    r"(?:(?:(?:do|does|will|did)\s+not|(?:do|does|wo|did)n['’]t|never)\s+(?:\w+ly\s+)?"
+    rf"(?:(?:have|need)\s+to|(?:ask|require|expect|want|tell|force|oblige|need)\s+{_ANYONE}\s+to)"
+    r"|\bneed(?:\s+not|n['’]t)|\bno\s+longer\s+(?:has|have|needs?)\s+to"
+    r"|(?:(?:see|have|is|are)\s+)?(?:(?:not|n['’]t)\s+any|\bno|\bunder\s+no)\s+(?:\w+\s+)?(?:need|reason|obligation|requirement"
+    rf"|rule|duty|pressure)\s+(?:for\s+{_ANYONE}\s+)?to"
+    r"|(?:(?:is|are|will\s+be)\s+)?(?:\bnot|\bnever|\bno\s+longer|(?:is|are)n['’]t)\s+(?:\w+ly\s+)?(?:necessary|required|needed|mandatory"
+    rf"|expected|asked|obliged|obligated|told|forced|supposed)\s+(?:for\s+{_ANYONE}\s+)?to"
+    r"|\b(?:nobody|no\s+one)\s+(?:here\s+)?(?:(?:has|needs|will\s+have|is\s+(?:required|asked|expected|obliged|forced|told))\s+to"
+    rf"|(?:will\s+)?(?:asks?|requires?|expects?|wants?|tells?|forces?)\s+{_ANYONE}\s+to))"
+)
+_THE_USE = (
+    r"(?:(?:using|the\s+use\s+of|use\s+of|working\s+with|an?|all|any|every|such|these|those|your|generative"
+    r"|modern|other|external)\s+){0,3}"
+)
+_NO_DUTY_TO_AVOID = re.compile(
+    rf"{_NO_DUTY}\s+(?:\w+ly\s+)?(?:(?:avoid|shun|stop|quit|(?:refrain|abstain)\s+from"
+    r"|(?:stay|steer|keep)\s+(?:well\s+)?(?:clear\s+of|away\s+from))"
+    rf"\s+{_THE_USE}(?={_AI})"
+    rf"|(?:keep|leave)\s+(?P<what>{_THE_USE}{_AI}(?:\s+tools?)?)\s+(?:out\s+of|away\s+from)\b)",
+    re.IGNORECASE,
+)
+
+
+# "Nobody will penalize you for using AI tools." Not being banned for it is less than that: the
+# pull request can still be closed.
+_NO_PENALTY = re.compile(
+    rf"(?:\b(?:nobody|no\s+one)\s+(?:here\s+)?(?:will|would|is\s+going\s+to)\s+(?:penali[sz]e|punish)\s+{_ANYONE}"
+    r"|\b(?:we|I|maintainers)\s+(?:(?:will|would|do)\s+not|(?:wo|do)n['’]t|never)\s+(?:ever\s+)?(?:penali[sz]e|punish)"
+    rf"\s+{_ANYONE}|\b(?P<who>{_ANYONE})\s+(?:(?:(?:will|would)\s+not|won['’]t|will\s+never)\s+be|(?:are|is)\s+(?:not|never))"
+    r"\s+(?:penali[sz]ed|punished)|\b(?:nobody|no\s+one)\s+(?:here\s+)?(?:will\s+be|is|gets)\s+(?:penali[sz]ed|punished))"
+    rf"\s+for\s+{_THE_USE}(?={_AI})",
+    re.IGNORECASE,
+)
+
+
+# "We do not ask you to avoid AI", "there is no need to", "nobody has to", "we see no reason to".
+_DUTY_OF_ANYONE = re.compile(
+    rf"\b(?:(?:ask|require|expect|want|tell|force|oblige|need)s?|for)\s+{_ANYONE}\s+to\b"
+    r"|^\W*(?:there|it|nobody|no\s+one)\b|\b(?:we|I)\s+see\b|\b(?:rule|requirement)\b",
+    re.IGNORECASE,
+)
+# "do not have to", "need not", "are not required to" follow the name of whoever has no such duty.
+_FOLLOWS_A_SUBJECT = re.compile(
+    r"\W*(?:do|does|did|will|wo|never|need|no\s+longer\s+(?:has|have|needs?)|see|have|is|are)(?:n['’]t)?\b",
+    re.IGNORECASE,
+)
+# A word that picks some of the contributors: "trusted", "returning", "most".
+_SOME_OF_THEM = re.compile(
+    r"(?<![\w'’-])(?!(?:and|or|but|so|yet|that|also|then|now|here|\w+ly|each|both|if|when|since|because|as"
+    r"|where|while|although|though|for)\b)[\w'’-]+[\"'’`*_)\]]*\s+$",
+    re.IGNORECASE,
+)
+
+
+def _of_some(match: re.Match[str]) -> bool:
+    """True for "trusted contributors" and "we", who are not everybody who contributes."""
+    who = match["who"].lower()
+    if who in ("we", "i", "they"):
+        return True
+    return who not in ("you", "anyone", "anybody", "everyone") and bool(
+        _SOME_OF_THEM.search(match.string, 0, match.start())
+    )
+
+
+def _not_limited(match: re.Match[str]) -> str:
+    """What a duty that does not exist permits, and whom.
+
+    "Maintainers do not have to avoid AI tools" says no more than "maintainers may use AI tools".
+    """
+    what = match["what"] + " in" if match["what"] else ""
+    if not _DUTY_OF_ANYONE.search(match[0]):
+        if match["who"] is None and _FOLLOWS_A_SUBJECT.match(match[0]):
+            return f"may use {what}"
+        if match["who"] is not None and _of_some(match):
+            return f"{match['who']} use {what}"
+    return f"we do not restrict the use of {what}"
+
+
+def _not_punished(match: re.Match[str]) -> str:
+    if match["who"] and _of_some(match):
+        return f"{match['who']} use "
+    return "we do not restrict the use of "
 
 
 def _plain(text: str) -> str:
@@ -5987,6 +6253,8 @@ def _plain(text: str) -> str:
     text = _CITATION.sub("", _NO_MATTER.sub(_regardless, text))
     text = _NO_CIRCUMSTANCE.sub(_uninverted, text)
     text = _NEITHER_NOR.sub(r"no \g<one> or ", _CONTRARY_TO.sub("", text))
+    text = _NO_PENALTY.sub(_not_punished, text)
+    text = _NO_DUTY_TO_AVOID.sub(_not_limited, text)
     text = _BRACKETED.sub(
         lambda m: f", {m['text']}{m['end'] if m['end'] is not None else ','}", text
     )
@@ -6363,7 +6631,6 @@ _MODEL_YOU_ARE = re.compile(
 
 # "Maintainers: Claude Martin": in a file that names a person called Claude, a
 # bare "Claude" ("ask Claude if the release is stuck") is that person.
-_CLAUDE_PRODUCT = r"(?:Code|Opus|Sonnet|Haiku|Fable|AI|Desktop|Agent|Instant|API)\b"
 _CLAUDE_PERSON = re.compile(rf"\bClaude\s+(?!{_CLAUDE_PRODUCT})[A-Z][a-z]+\b")
 _BARE_CLAUDE = re.compile(rf"\bClaude\b(?!\s+{_CLAUDE_PRODUCT})")
 
@@ -6473,6 +6740,59 @@ _SIDE_USE = re.compile(
 )
 
 
+# Tools whose name can be the name of a project too, as in openai/codex.
+_PRODUCT = re.compile(
+    r"Chat-?GPT|Co-?pilot|Gemini|Codex|Claude|GPT-?\d[\w.]*|Tabnine|CodeWhisperer|Codeium|DeepSeek",
+    re.IGNORECASE,
+)
+# A name of such words alone ("ai-tools", "coding-agent") reads like the thing itself.
+_COMMON_WORD = re.compile(
+    r"A\.?I\.?|LLMs?|gen(?:erative|ai)|artificial|intelligence|large|language|models?|agent(?:s|ic)?"
+    r"|assistants?|(?:chat)?bots?|cod(?:e|er|ing)|tool(?:s|ing)?|use|usage|help(?:er)?|polic(?:y|ies)"
+    r"|reviews?|content|output|slop|rules?|guid(?:e|elines?)|contributions?|commits?|patch(?:es)?|pull|requests?"
+    r"|PRs?|written|generated|assisted|authored|made|free|no|not|non|anti|without|with|by|for|of|the|and",
+    re.IGNORECASE,
+)
+_NAME_PART = re.compile(r"[-_.\s]+")
+
+
+def _named_like_ai(name: str) -> bool:
+    """True for "Copilot", "AI-assisted" and "LLM" in the title of a file."""
+    return any(_AI_RE.fullmatch(part) for part in (name, *_NAME_PART.split(name)))
+
+
+def _the_project(names: Iterable[str]) -> re.Pattern[str] | None:
+    """Where the project has the name of a tool, or a word for AI in its name.
+
+    In openai/codex, "Codex" is the project. "Written with Codex" still names the tool.
+    In langchain-ai/langchain, "LangChain AI" is the project and "AI" is AI.
+    """
+    alone: set[str] = set()
+    whole: set[str] = set()
+    for name in names:
+        words = [word for word in _NAME_PART.split(name) if word]
+        alone.update(word for word in words if _PRODUCT.fullmatch(word))
+        if not _named_like_ai(name):
+            continue
+        if not all(_COMMON_WORD.fullmatch(word) for word in words):
+            whole.add(r"[-_.\s]".join(re.escape(word) for word in words))
+        elif len(words) == 1 and len(name) > 2:
+            # simonw/llm: "LLM has plugins", and not "an LLM" or "LLM tools".
+            whole.add(
+                rf"(?<!\ban )(?<!\ba )(?<!\bany )(?<!\bthe ){re.escape(name)}"
+                r"(?!\s+(?:tools?|tooling|agents?|assistants?|models?|usage|use|output|code|content"
+                r"|contributions?|policy|policies|help|assistance)\b)"
+            )
+    if not (alone or whole):
+        return None
+    either = "|".join((*sorted(whole, key=len, reverse=True), *sorted(alone)))
+    return re.compile(
+        r"(?<!\bby )(?<!\bwith )(?<!\busing )(?<!\bvia )(?<!\bfrom )"
+        rf"\b(?:{either})\b(?![- ](?:generated|written|assisted|authored|produced)\b)",
+        re.IGNORECASE,
+    )
+
+
 def match_file(
     path: str, text: str, kind: str = KIND_CONTRIBUTING, names: tuple[str, ...] = ()
 ) -> list[PolicyMatch]:
@@ -6487,27 +6807,23 @@ def match_file(
     dedicated = by_name and (not _BARE_NAME.search(path) or _speaks_of_ai_work(sentences))
     matches: list[PolicyMatch] = []
     leads: dict[str, list[tuple[str, str]]] = {}
-    # "# Contributing to Firefox" names the project too.
+    # "# Contributing to Firefox" names the project too. "# Copilot policy" does not, unless the
+    # repository has that name, and "# Rules for LLM use" never does.
     title = next((s.text for s in sentences if s.is_heading), "")
     titled = [hit[1] or hit[2] for hit in _TITLE_NAME.finditer(title)]
+    repository = " ".join(names).lower()
+    titled = [
+        t
+        for t in titled
+        if not _named_like_ai(t) or (t.lower() in repository and not _COMMON_WORD.fullmatch(t))
+    ]
     own = frozenset(name.lower() for name in (*names, *titled) if name)
     block = -1
     # True once a sentence of the current paragraph was about AI use. A file for
     # coding agents is about AI throughout, so there it stays False.
     block_topic = False
-    person = _CLAUDE_PERSON.search(text) is not None
-    # In openai/codex, "Codex" is the project. "Written with Codex" still names the tool.
-    parts = {part for name in own for part in re.split(r"[-_.]", name) if _AI_RE.fullmatch(part)}
-    itself = (
-        re.compile(
-            r"(?<!\bby )(?<!\bwith )(?<!\busing )(?<!\bvia )(?<!\bfrom )"
-            rf"\b(?:{'|'.join(sorted(parts))})\b"
-            r"(?![- ](?:generated|written|assisted|authored|produced)\b)",
-            re.IGNORECASE,
-        )
-        if parts
-        else None
-    )
+    person = any(_CLAUDE_PERSON.search(s.text) for s in sentences if not s.is_heading)
+    itself = _the_project(own)
     other_ai = _OTHER_AI.search(text) is not None
     # The section and category of every match, the section of every other sentence.
     matched_in: list[tuple[str, str]] = []
@@ -6517,9 +6833,11 @@ def match_file(
     # True after a question about AI use, so that "Must I say so?" is about it too.
     faq = False
 
-    # The sentence before this one, when it is in the same paragraph.
+    # The sentence before this one, when it is in the same paragraph, and its permission when it
+    # only says what is not restricted.
     last = ""
     before: Sentence | None = None
+    unrestricted: PolicyMatch | None = None
 
     def read(raw: str, topic: bool, after_ai: bool) -> str:
         plain = _plain(raw)
@@ -6539,7 +6857,7 @@ def match_file(
 
     for place, sentence in enumerate(sentences):
         if sentence.block != block:
-            block, block_topic, last = sentence.block, False, ""
+            block, block_topic, last, unrestricted = sentence.block, False, "", None
         if sentence.is_heading or _ONLY_A_PATH.match(sentence.text.strip()):
             asks = sentence.text.rstrip().endswith("?")
             faq = bool(_AI_RE.search(sentence.text)) or (
@@ -6711,6 +7029,20 @@ def match_file(
             if not _AI_WORK.search(plain):
                 # "Do not paste secrets in public. That includes ChatGPT." bans no AI use.
                 found = [(MENTION if c == BAN else c, rule_id) for c, rule_id in found]
+        if unrestricted is not None and has_term and not _AI_RE.search(said):
+            # "We do not discourage AI tools. We forbid them."
+            forbids = any(category == BAN for category, _rule_id in found)
+            only_shown = all(category == MENTION for category, _rule_id in found)
+            if forbids or (only_shown and _seems_to_limit_ai(plain)):
+                matches.remove(unrestricted)
+                matched_in.remove((sentence.heading, ALLOWED))
+                if not forbids:
+                    shown_only = replace(
+                        unrestricted, category=MENTION, rule="permit-other-condition"
+                    )
+                    matches.append(shown_only)
+                    matched_in.append((sentence.heading, MENTION))
+        unrestricted = None
         seen: set[str] = set()
         for category, rule_id in found:
             if category in seen:
@@ -6729,6 +7061,8 @@ def match_file(
             # Two cells of one table row can say the same thing about it.
             if not (sentence.says and match in matches):
                 matches.append(match)
+                if category == ALLOWED and _SETS_NO_LIMIT.search(plain):
+                    unrestricted = match
     for title in sentences:
         if not title.is_heading:
             continue

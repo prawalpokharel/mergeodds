@@ -1,5 +1,5 @@
 $ mergeodds pdm-project/pdm --since 2026-07-15 --until 2026-12-04T15:31:04Z --offline
-mergeodds 0.1.1  pdm-project/pdm
+mergeodds 0.1.2  pdm-project/pdm
 Pull requests opened 2026-07-15 to 2026-12-04 (142.6 days). GitHub data read between 2026-12-04
 14:40 and 2026-12-09 06:43 UTC.
 178 listed: 145 from outside contributors, 21 from members, owners and collaborators, 12 from bots
@@ -57,7 +57,7 @@ These numbers describe the past and say nothing certain about your pull request.
 lot. Read the linked sources before you rely on a gate.
 
 $ mergeodds pallets/flask --since 2026-07-15 --until 2026-12-04T23:59:59Z --offline
-mergeodds 0.1.1  pallets/flask
+mergeodds 0.1.2  pallets/flask
 Pull requests opened 2026-07-15 to 2026-12-04 (143 days). GitHub data as of 2026-12-04 13:59 UTC.
 44 listed: 41 from outside contributors, 3 from members, owners and collaborators, 0 from bots (left
 out).
@@ -129,7 +129,7 @@ python-humanize/humanize      114          18%     25%         20.6d     –    
 Pull requests opened 2026-07-15 to 2026-11-18, bots left out. n is the number of pull requests a timeline cell is based on. The first-response median covers the answered ones.
 
 $ mergeodds marshmallow-code/marshmallow --since 2026-07-15 --until 2026-12-04T12:45:00Z --offline --cache-dir tests/fixtures/cache
-mergeodds 0.1.1  marshmallow-code/marshmallow
+mergeodds 0.1.2  marshmallow-code/marshmallow
 Pull requests opened 2026-07-15 to 2026-12-04 (142.5 days). GitHub data as of 2026-12-04 12:41 UTC.
 123 listed: 89 from outside contributors, 15 from members, owners and collaborators, 19 from bots
 (left out).

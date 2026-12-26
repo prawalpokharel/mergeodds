@@ -1880,6 +1880,105 @@ def test_a_project_is_known_by_its_repository_and_by_the_title(text, names, verd
 
 
 @pytest.mark.parametrize(
+    "title",
+    [
+        "Copilot Policy",
+        "Copilot policy",
+        "ChatGPT Policy",
+        "Claude Policy",
+        "LLM Policy",
+        "Rules for Copilot",
+        "Contributing with Copilot",
+        "Guidelines for AI-assisted contributions",
+        "Policy on AI-generated code",
+        "Guide to AI-Assisted Development",
+    ],
+)
+@pytest.mark.parametrize(
+    ("rule", "verdict"),
+    [
+        ("Do not use Copilot.", BAN),
+        ("Do not use ChatGPT.", BAN),
+        ("Do not use Claude.", BAN),
+        ("AI is not allowed.", BAN),
+        ("The use of LLM tools is forbidden.", BAN),
+        ("You may use AI to write code.", ALLOWED),
+        ("If you use Copilot, you must disclose it.", DISCLOSURE),
+    ],
+)
+@pytest.mark.parametrize(
+    ("path", "kind"), [(GUIDE, KIND_CONTRIBUTING), ("AI_POLICY.md", KIND_AI_POLICY)]
+)
+def test_a_tool_in_the_title_of_a_file_is_not_the_project(title, rule, verdict, path, kind):
+    assert classify([(path, f"# {title}\n\n{rule}\n", kind)], NAMES).verdict == verdict
+
+
+@pytest.mark.parametrize(
+    ("names", "text"),
+    [
+        (("openai", "codex"), "# Contributing to Codex\n\nDo not use Codex on Windows 7."),
+        (("google-gemini", "gemini-cli"), "# Gemini CLI\n\nDo not use Gemini CLI with Node 16."),
+        (("github", "copilotforxcode"), "# Copilot for Xcode\n\nCopilot is not on Windows."),
+        (("simonw", "llm"), "To contribute to LLM, check out the code. LLM has plugins."),
+        (("cla-assistant", "cla-assistant"), "Do not use CLA assistant with Node 16."),
+        (("langchain-ai", "langchain"), "LangChain AI is not allowed to change your license."),
+    ],
+)
+def test_a_project_with_the_name_of_a_tool_is_not_ai_use(names, text):
+    assert classify([(GUIDE, text, KIND_CONTRIBUTING)], names).verdict == NONE_FOUND
+
+
+@pytest.mark.parametrize(
+    "names",
+    [
+        ("langchain-ai", "langchain"),
+        ("microsoft", "generative-ai-for-beginners"),
+        ("octo", "no-ai"),
+        ("octo", "ai-generated-code"),
+        ("written-by-ai", "demo"),
+        ("vercel", "ai"),
+        ("octo", "awesome-llm"),
+        ("octo", "llm-tools"),
+        ("simonw", "llm"),
+        ("cla-assistant", "cla-assistant"),
+        ("home-assistant", "core"),
+    ],
+)
+@pytest.mark.parametrize(
+    ("rule", "verdict"),
+    [
+        ("No AI.", BAN),
+        ("AI is not allowed.", BAN),
+        ("AI tools are not allowed.", BAN),
+        ("AI-generated code is not accepted.", BAN),
+        ("We do not accept AI contributions.", BAN),
+        ("Do not use an LLM to write your patch.", BAN),
+        ("The use of LLM tools is forbidden.", BAN),
+        ("We do not want you to use a coding assistant.", BAN),
+        ("You may use AI to write code.", ALLOWED),
+        ("If you use AI, you must disclose it.", DISCLOSURE),
+    ],
+)
+def test_a_word_for_ai_in_the_name_of_a_repository_hides_no_rule(names, rule, verdict):
+    assert classify([(GUIDE, rule, KIND_CONTRIBUTING)], names).verdict == verdict
+
+
+@pytest.mark.parametrize("names", [("octo", "awesome-llm"), ("octo", "llm-tools"), NAMES])
+@pytest.mark.parametrize(
+    "title", ["LLM Policy", "Rules for LLM use", "Contributing with LLM tools"]
+)
+def test_a_word_for_ai_in_a_title_is_not_the_project(names, title):
+    text = f"# {title}\n\nDo not use LLM.\n"
+    assert classify([(GUIDE, text, KIND_CONTRIBUTING)], names).verdict == BAN
+
+
+def test_a_heading_that_ends_with_claude_names_no_person():
+    text = "# Working with Claude\n\nPlease read this first. Do not use Claude for your patch.\n"
+    assert verdict_of(text) == BAN
+    assert verdict_of("Ask Claude Martin first. Claude decides what is merged.") == NONE_FOUND
+
+
+@pytest.mark.parametrize(
     ("text", "verdict"),
     [
         # The maintainers' own work asks nothing of a contributor.

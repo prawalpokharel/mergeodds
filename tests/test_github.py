@@ -449,6 +449,64 @@ def test_paginate_does_not_follow_a_page_that_names_itself(gh, transport):
     assert len(transport.calls) == 1
 
 
+@pytest.mark.parametrize(
+    "link",
+    [
+        "https://api.github.com/repos/octo/demo/pulls?per_page=2&state=all&page=1",
+        # GitHub's own links name the repository by its id.
+        "https://api.github.com/repositories/7/pulls?per_page=2&state=all&page=1",
+        "https://api.github.com/repositories/7/pulls?page=1&state=all&per_page=2",
+        "https://api.github.com/repositories/7/pulls?per_page=2&state=all",
+        "https://api.github.com/repositories/7/pulls?per_page=2&state=all&page=01",
+        "https://api.github.com/repositories/7/pulls?per_page=2&state=all&page=0",
+        "https://API.GitHub.com/repos/Octo/Demo/pulls?per_page=2&state=all&page=1",
+    ],
+)
+def test_a_link_back_to_the_first_page_is_known_at_once(gh, transport, link):
+    # The address of the first page has no "page=1", so the two are written differently.
+    query = {"state": "all", "per_page": 2}
+    transport.api(
+        "/repos/octo/demo/pulls", [1, 2], query, headers={"link": f'<{link}>; rel="next"'}
+    )
+    transport.add(link, [1, 2], headers={"link": f'<{link}>; rel="next"'})
+    read = []
+    with pytest.raises(UnexpectedAnswer, match="page 1 of the list"):
+        for page in islice(gh.paginate("/repos/octo/demo/pulls", query), 10):
+            read.append(page.data)
+    assert read == [[1, 2]]
+    assert len(transport.calls) == 1
+
+
+def test_a_link_back_to_page_one_from_a_later_page_is_known_at_once(gh, transport):
+    page2 = f"{API_URL}/repositories/7/pulls?page=2"
+    page1 = f"{API_URL}/repositories/7/pulls?page=1"
+    transport.api("/repos/octo/demo/pulls", [1], headers={"link": f'<{page2}>; rel="next"'})
+    transport.add(page2, [2], headers={"link": f'<{page1}>; rel="next"'})
+    transport.add(page1, [1], headers={"link": f'<{page2}>; rel="next"'})
+    with pytest.raises(UnexpectedAnswer, match="page 2 of the list"):
+        list(islice(gh.paginate("/repos/octo/demo/pulls"), 10))
+    assert len(transport.calls) == 2
+
+
+def test_pages_that_differ_in_another_parameter_are_not_the_same(gh, transport):
+    second = f"{API_URL}/repositories/7/pulls?after=abc"
+    third = f"{API_URL}/repositories/7/pulls?after=def"
+    transport.api("/repos/octo/demo/pulls", [1], headers={"link": f'<{second}>; rel="next"'})
+    transport.add(second, [2], headers={"link": f'<{third}>; rel="next"'})
+    transport.add(third, [3])
+    assert [page.data for page in gh.paginate("/repos/octo/demo/pulls")] == [[1], [2], [3]]
+
+
+def test_the_last_page_that_is_read_still_names_the_next_one(gh, transport):
+    # That is how a caller knows that max_pages ended the reading, and not the list.
+    page2 = f"{API_URL}/repositories/7/pulls?page=2"
+    transport.api("/repos/octo/demo/pulls", [1], headers={"link": f'<{page2}>; rel="next"'})
+    transport.add(page2, [2])
+    *_, cut = gh.paginate("/repos/octo/demo/pulls", max_pages=1)
+    *_, whole = gh.paginate("/repos/octo/demo/pulls", max_pages=2)
+    assert (cut.next_url, whole.next_url) == (page2, None)
+
+
 # --------------------------------------------------------------- rate limits
 
 

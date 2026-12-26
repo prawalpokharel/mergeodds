@@ -328,6 +328,18 @@ class DemoRepo:
             self.path(f"/issues/{number}/timeline"), events, {"per_page": 100}, **kwargs
         )
 
+    def thread(self, number: int, events: list[dict[str, Any]], size: int = 100) -> None:
+        """A timeline in pages of ``size`` events, linked the way GitHub links them."""
+        pages = [events[start : start + size] for start in range(0, len(events), size)]
+        base = f"{API_URL}/repositories/7/issues/{number}/timeline?per_page=100&page="
+        for page, items in enumerate(pages, start=1):
+            more = page < len(pages)
+            headers = {"link": f'<{base}{page + 1}>; rel="next"'} if more else None
+            if page == 1:
+                self.timeline(number, items, headers=headers)
+            else:
+                self.transport.add(f"{base}{page}", items, headers=headers)
+
     def search_count(self, since: str, count: int, **kwargs: Any) -> str:
         query = f"repo:{self.full_name} is:pr created:>={since}"
         body = {"total_count": count, "incomplete_results": False, "items": [{"number": 1}]}

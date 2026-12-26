@@ -121,6 +121,8 @@ def sample_order(numbers: Iterable[int]) -> list[int]:
 _RESPONSE_EVENTS = {"commented", "reviewed", "line-commented", "commit-commented"}
 # A reopen this soon after a close takes the close back.
 REOPEN_WINDOW = timedelta(minutes=10)
+# GitHub can write the close in a timeline a second after the pull request's own close date.
+_SAME_CLOSE = timedelta(minutes=1)
 
 
 @dataclass
@@ -132,8 +134,14 @@ class Detail:
     first_response_kind: str | None = None  # comment, review, merge or close
     human_feedback: bool = False  # a comment or review from a person other than the author
     closed_by: str | None = None
-    closed_by_kind: str | None = None  # author, bot, other or unknown
+    closed_by_kind: str | None = None  # author, bot, other, unknown or unread
     bot_comments: list[dict[str, Any]] = field(default_factory=list)
+    partial: bool = False  # the timeline goes on after the part that was read
+
+    @property
+    def cut(self) -> bool:
+        """True when the reading ended at its limit and not because a person had commented."""
+        return self.partial and not self.human_feedback
 
 
 def _event_time(event: dict[str, Any]) -> datetime | None:
@@ -147,7 +155,10 @@ def _event_time(event: dict[str, Any]) -> datetime | None:
 
 
 def detail_from_timeline(
-    pr: PullRequest, events: list[dict[str, Any]], extra_bots: Iterable[str] = ()
+    pr: PullRequest,
+    events: list[dict[str, Any]],
+    extra_bots: Iterable[str] = (),
+    partial: bool = False,
 ) -> Detail:
     """Read one slimmed timeline.
 
@@ -159,10 +170,28 @@ def detail_from_timeline(
     author reopens it, the author has seen the close. A close that stood for
     longer was seen as an answer too, and a later reopen does not change that.
     Labels, renames, assignments and review requests do not count.
+
+    ``partial`` says that ``events`` are the first part of a longer timeline. What
+    the rest could change is then left open: nobody is said to be silent, a close at
+    the end of the part counts only when it is known to stand, and the last close
+    has to be the one that GitHub gives as the date of the pull request.
     """
-    detail = Detail()
+    detail = Detail(partial=partial)
     author = (pr.author or "").lower()
     decisions: list[tuple[datetime, str, str]] = []
+    times = [when for event in events if (when := _event_time(event)) is not None]
+    final_close_read = False
+
+    def is_final(close: datetime | None) -> bool:
+        """True for the close that stands today."""
+        if close is None or pr.closed_at is None:
+            return False
+        return abs(close - pr.closed_at) <= _SAME_CLOSE
+
+    def too_late_to_tell(close: datetime) -> bool:
+        """True when a reopen that takes this close back could be in the part not read."""
+        return partial and not is_final(close) and max(times) < close + REOPEN_WINDOW
+
     reopened = [
         when
         for event in events
@@ -195,6 +224,7 @@ def detail_from_timeline(
         elif kind in ("closed", "merged"):
             if kind == "closed":
                 # A reopened pull request can be closed again: the last close stands.
+                final_close_read = is_final(when)
                 detail.closed_by = login
                 if not login:
                     detail.closed_by_kind = "unknown"
@@ -206,6 +236,8 @@ def detail_from_timeline(
                 continue
             if kind == "closed" and any(when <= r <= when + REOPEN_WINDOW for r in reopened):
                 continue
+            if kind == "closed" and too_late_to_tell(when):
+                continue
             decisions.append((when, login, "merge" if kind == "merged" else "close"))
     if decisions:
         # A merge writes a "merged" and a "closed" event at the same second.
@@ -214,6 +246,8 @@ def detail_from_timeline(
             detail.first_response_at = when
             detail.first_response_by = login
             detail.first_response_kind = kind
+    if partial and pr.state == "closed" and not final_close_read:
+        detail.closed_by, detail.closed_by_kind = None, "unread"
     return detail
 
 
@@ -264,15 +298,18 @@ class GroupStats:
     median_hours_to_merge: float | None = None
     p90_hours_to_merge: float | None = None
     # The fields below come from the pull requests whose timeline was read.
+    # The two "unknown" counts are timelines that were cut before they showed the answer.
     inspected: int = 0
     responded: int = 0
     no_response: int = 0
+    response_unknown: int = 0
     median_hours_to_first_response: float | None = None
     p90_hours_to_first_response: float | None = None
     closed_unmerged_inspected: int = 0
     closed_no_human_comment: int = 0
     closed_no_human_comment_by: dict[str, int] = field(default_factory=dict)
-    share_closed_no_human_comment: float | None = None
+    closed_human_comment_unknown: int = 0
+    share_closed_no_human_comment: float | None = None  # of those where it is known
 
     def to_json(self) -> dict[str, Any]:
         return asdict(self)
@@ -303,11 +340,15 @@ def group_stats(group: str, pulls: list[PullRequest], details: dict[int, Detail]
         if detail.first_response_at is not None:
             stats.responded += 1
             response_hours.append(max(0.0, _hours(pr.created_at, detail.first_response_at)))
+        elif detail.cut:
+            stats.response_unknown += 1
         else:
             stats.no_response += 1
         if pr.state == "closed":
             stats.closed_unmerged_inspected += 1
-            if not detail.human_feedback:
+            if detail.cut:
+                stats.closed_human_comment_unknown += 1
+            elif not detail.human_feedback:
                 stats.closed_no_human_comment += 1
                 key = detail.closed_by_kind or "unknown"
                 closers[key] = closers.get(key, 0) + 1
@@ -321,7 +362,6 @@ def group_stats(group: str, pulls: list[PullRequest], details: dict[int, Detail]
     stats.median_hours_to_first_response = _round(percentile(response_hours, 0.5))
     stats.p90_hours_to_first_response = _round(percentile(response_hours, 0.9))
     stats.closed_no_human_comment_by = dict(sorted(closers.items()))
-    stats.share_closed_no_human_comment = _round(
-        _share(stats.closed_no_human_comment, stats.inspected), 4
-    )
+    known = stats.inspected - stats.closed_human_comment_unknown
+    stats.share_closed_no_human_comment = _round(_share(stats.closed_no_human_comment, known), 4)
     return stats

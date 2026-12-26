@@ -109,7 +109,9 @@ _LICENSE_HEADER = re.compile(
 _OWNERS = re.compile(
     r"\b(?:been|being|be|is|are|was|were|gets?|got)\s+(?:\w+ly\s+)?(?:assigned|transferred)\s+(?:the\s+)?"
     r"copyrights?\b"
-    r"|\bwhom\s+(?:[\w'’]+\s+){1,5}?(?:assigned|transferred)\s+(?:(?:the|their|its)\s+)?copyrights?\b",
+    r"|\bwhom\s+(?:[\w'’]+\s+){1,5}?(?:assigned|transferred)\s+(?:(?:the|their|its)\s+)?copyrights?\b"
+    # "The person to whom the copyright has been assigned", "files whose copyright is ..."
+    r"|\b(?:whom|whose)\s+(?:(?:the|its|their)\s+)?copyrights?\b[^.;,]{0,60}?\b(?:assigned|transferred)\b",
     re.IGNORECASE,
 )
 # "a Contributor License Agreement (CLA)" is one name.
@@ -1281,9 +1283,50 @@ _GIT_COMMIT = re.compile(r"\bgit\s+commit\b", re.IGNORECASE)
 _DASH_S = re.compile(r"(?<![\w-])-s(?![\w-])")
 
 
+# "Copyright must be assigned to the foundation" says the same as "you must assign copyright to
+# the foundation", and the patterns read the second form. "The copyright of a file is assigned to
+# its author" is about an owner.
+_COPYRIGHT_FIRST = re.compile(
+    r"\b(?:(?:the|your|its|their|all|any|full|each)\s+){0,2}copyrights?"
+    r"(?:\s+(?:ownership|interests?|title))?"
+    rf"(?P<of>\s+(?:of|in|on|to|for)(?:\s+(?!{_AUXILIARY}|(?:be|to|not|never|no)\b)[\w'’/-]+){{1,7}}?)?"
+    r"\s+(?P<said>(?:(?:must|should|shall|will|would|may|might|can|cannot|could|ought|needs?|has|have|do|does|is|are"
+    r"|(?:must|should|need|has|have|do|does|is|are|wo|ca)n['’]t|not|never|no\s+longer|only|first|also|always|still"
+    r"|then|to|required|expected|supposed|be|been|\w+ly)\s+){1,6})"
+    r"(?P<verb>assign|transfer)(?:r?ed)\b"
+    r"(?!\s+an?\b|\s+to\s+(?:(?:the|its|their|each|his|her|your)\s+)?"
+    r"(?:(?:respective|original|individual|actual|rightful)\s+)?"
+    r"(?:authors?|contributors?|owners?|creators?|holders?|writers?|developers?|employers?)\b)",
+    re.IGNORECASE,
+)
+_FOR_YOU = {"has": "have", "needs": "need", "does": "do", "doesn't": "don't", "hasn't": "haven't"}
+
+
+def _verb_first(match: re.Match[str]) -> str:
+    said = [_FOR_YOU.get(w, w) for w in match["said"].lower().replace("’", "'").split()]
+    if "be" not in said and match["of"] and not _WORK.search(match["of"]):
+        # "The copyright of this guide is assigned to the foundation": who owns it.
+        return match[0]
+    verb = match["verb"].lower()
+    if "been" in said:
+        said.remove("been")
+        verb += "red" if verb == "transfer" else "ed"
+    elif "be" in said:
+        # "must be", "do not have to be", "are required to be"
+        said.remove("be")
+        said = ["are" if word == "is" else word for word in said]
+    else:
+        # "is assigned", "is not assigned", "isn't assigned"
+        denied = {"not", "isn't", "aren't"} & set(said)
+        said = [w for w in said if w not in ("is", "are", "not", "isn't", "aren't")]
+        said = ["do not", *said] if denied else said
+    return " ".join(["you", *said, verb, f"copyright{match['of'] or ''}"])
+
+
 def plain(text: str) -> str:
     """The sentence without addresses, whose words say nothing about the project."""
     text = _OWNERS.sub(" ", _LICENSE_HEADER.sub(" ", _URL.sub(" ", text)))
+    text = _COPYRIGHT_FIRST.sub(_verb_first, text)
     # "A plain git commit will do, you can leave out the -s."
     return _DASH_S.sub("--signoff", text) if _GIT_COMMIT.search(text) else text
 

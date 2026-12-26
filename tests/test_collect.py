@@ -48,7 +48,7 @@ from mergeodds.collect import (
     slim_tree,
     slimmer_for,
 )
-from mergeodds.github import API_URL, GitHubError, NotFound, format_time
+from mergeodds.github import API_URL, GitHubError, NotFound, build_url, format_time
 from mergeodds.metrics import INSIDE, OUTSIDE, sample_order
 
 NOW = T0  # 2026-06-01 12:00 UTC, the time on the test clock
@@ -471,8 +471,9 @@ def test_a_long_thread_is_read_until_a_person_has_answered(gh, transport, demo):
         headers={"link": f'<{third}>; rel="next"'},
     )
     transport.add(third, [api_comment("maintainer", "2026-05-03T11:00:00Z")])
-    events = fetch_timeline(gh, "octo/demo", pull, NOW)
+    events, more = fetch_timeline(gh, "octo/demo", pull, NOW)
     assert [e["login"] for e in events] == ["newcomer", "ci[bot]", "maintainer"]
+    assert more
     assert transport.count("/timeline") == 2
 
 
@@ -490,9 +491,58 @@ def test_a_thread_with_no_answer_is_read_for_five_pages_at_most(gh, transport, d
             [api_comment("newcomer", "2026-05-01T12:00:00Z")],
             headers={"link": f'<{base}{number + 1}>; rel="next"'},
         )
-    events = fetch_timeline(gh, "octo/demo", pull, NOW)
+    events, more = fetch_timeline(gh, "octo/demo", pull, NOW)
     assert len(events) == 5
+    assert more  # the caller has to say that the thread goes on
     assert transport.count("/timeline") == 5
+
+
+def test_a_thread_of_exactly_five_pages_is_read_to_its_end(gh, transport, demo):
+    pull = pull_from_json(slim_pull(api_pull(1, "newcomer")))
+    demo.thread(1, [api_comment("newcomer", "2026-05-01T11:00:00Z")] * 5, size=1)
+    events, more = fetch_timeline(gh, "octo/demo", pull, NOW)
+    assert (len(events), more) == (5, False)
+    assert transport.count("/timeline") == 5
+
+
+def test_a_review_that_was_not_sent_does_not_end_the_reading(gh, transport, demo):
+    # With a reviewer's own token GitHub also lists the review they have not sent yet.
+    pull = pull_from_json(slim_pull(api_pull(1, "newcomer")))
+    unsent = api_review("maintainer", "2026-05-01T11:00:00Z", state="PENDING")
+    demo.thread(1, [unsent, api_comment("maintainer", "2026-05-02T11:00:00Z")], size=1)
+    events, more = fetch_timeline(gh, "octo/demo", pull, NOW)
+    assert [e["event"] for e in events] == ["reviewed", "commented"]
+    assert not more
+
+
+def test_timelines_that_go_on_are_remembered(gh, transport, demo):
+    demo.repo()
+    demo.pulls([api_pull(n) for n in (4, 3, 2, 1)])
+    bot = api_comment("ci[bot]", "2026-05-01T11:00:00Z", account="Bot")
+    person = api_comment("maintainer", "2026-05-01T12:00:00Z")
+    demo.thread(1, [bot] * 6 + [person], size=1)  # cut after five pages
+    demo.thread(2, [person, bot], size=1)  # answered on the first page
+    demo.thread(3, [bot] * 5, size=1)
+    demo.timeline(4, [])
+    data = collect(gh, "octo", "demo", options(), NOW)
+    assert set(data.timelines) == {1, 2, 3, 4}
+    assert data.partial == {1, 2}
+
+
+def test_the_pull_request_list_is_read_to_the_start_of_the_window(gh, transport, demo):
+    # Every page of the window is read. A limit here would count the newest ones only.
+    numbers = list(range(1200, 0, -1))
+    for page in range(1, 13):
+        url, after = (
+            build_url(API_URL, demo.path("/pulls"), {**LIST_PARAMS, "page": n if n > 1 else None})
+            for n in (page, page + 1)
+        )
+        items = [api_pull(n) for n in numbers[100 * (page - 1) : 100 * page]]
+        transport.add(url, items, headers={"link": f'<{after}>; rel="next"'} if page < 12 else None)
+    demo.repo()
+    data = collect(gh, "octo", "demo", options(sample=0, inside_sample=0), NOW)
+    assert [pr.number for pr in data.pulls] == numbers
+    assert transport.count("/pulls") == 12
 
 
 def test_a_comment_from_an_account_named_with_bot_does_not_end_the_reading(gh, transport, demo):
@@ -513,7 +563,7 @@ def test_a_comment_from_an_account_named_with_bot_does_not_end_the_reading(gh, t
         headers={"link": f'<{third}>; rel="next"'},
     )
     transport.add(third, [api_comment("maintainer", "2026-05-03T11:00:00Z")])
-    events = fetch_timeline(gh, "octo/demo", pull, NOW, ["Triage-Helper"])
+    events, _ = fetch_timeline(gh, "octo/demo", pull, NOW, ["Triage-Helper"])
     assert [e["login"] for e in events] == ["newcomer", "triage-helper", "maintainer"]
     assert transport.count("/timeline") == 2
 
@@ -527,7 +577,7 @@ def test_without_the_bot_option_the_same_account_counts_as_a_person(gh, transpor
         headers={"link": f'<{second}>; rel="next"'},
     )
     transport.add(second, [api_comment("maintainer", "2026-05-02T11:00:00Z")])
-    events = fetch_timeline(gh, "octo/demo", pull, NOW)
+    events, _ = fetch_timeline(gh, "octo/demo", pull, NOW)
     assert [e["login"] for e in events] == ["triage-helper"]
     assert transport.count("/timeline") == 1
 
@@ -793,6 +843,70 @@ def test_no_more_than_sixteen_files_are_read(gh, transport, demo):
         demo.file(path, "- [ ] Tests added")
     data = collect(gh, "octo", "demo", options(), NOW)
     assert len([f for f in data.files if f.scope == "repo"]) == 16
+    # The 14 others are named, and every gate that reads files says so.
+    assert data.left_out == paths[16:]
+    assert data.unavailable == {"files": "14 past the first 16"}
+
+
+def test_all_reasons_why_files_were_not_read_are_kept(gh, transport, demo):
+    demo.repo()
+    demo.pulls([])
+    demo.branch()
+    paths = [f".github/PULL_REQUEST_TEMPLATE/form{n:02d}.md" for n in range(17)]
+    demo.tree(paths, sizes={paths[0]: 400_001, paths[1]: 400_000, paths[16]: 900_000})
+    for path in paths:
+        demo.file(path, "- [ ] Tests added")
+    data = collect(gh, "octo", "demo", options(), NOW)
+    assert data.left_out == [paths[0], paths[16]]
+    assert data.unavailable == {
+        "files": ".github/PULL_REQUEST_TEMPLATE/form00.md is above 400 KB; 1 past the first 16"
+    }
+
+
+def test_a_list_of_checks_that_is_longer_than_one_page_is_noted(gh, transport, demo):
+    sha = "a" * 40
+    demo.repo()
+    demo.pulls([api_pull(1, merged="2026-05-02T10:00:00Z", sha=sha)])
+    demo.branch()
+    demo.rules([])
+    demo.tree(["README.md"])
+    demo.runs(SINCE_DAY, [])
+    demo.timeline(1, [])
+    checks = [{"name": f"job {n}", "conclusion": "success"} for n in range(100)]
+    states = [{"context": f"ci/{n}", "state": "success"} for n in range(100)]
+    page = {"per_page": 100}
+    transport.api(
+        demo.path(f"/commits/{sha}/check-runs"), {"total_count": 1240, "check_runs": checks}, page
+    )
+    transport.api(
+        demo.path(f"/commits/{sha}/status"),
+        {"state": "success", "total_count": 130, "statuses": states},
+        page,
+    )
+    data = collect(gh, "octo", "demo", options(), NOW)
+    assert data.unavailable == {
+        "check runs": "all after the first 100 of 1,240",
+        "commit statuses": "all after the first 100 of 130",
+    }
+
+
+def test_a_total_above_a_page_that_is_not_full_is_no_cut(gh, transport, demo):
+    # GitHub's totals can be a little higher than what it lists.
+    sha = "a" * 40
+    demo.repo()
+    demo.pulls([api_pull(1, merged="2026-05-02T10:00:00Z", sha=sha)])
+    demo.branch()
+    demo.rules([])
+    demo.tree(["README.md"])
+    demo.runs(SINCE_DAY, [])
+    demo.timeline(1, [])
+    transport.api(
+        demo.path(f"/commits/{sha}/check-runs"),
+        {"total_count": 3, "check_runs": [{"name": "tests", "conclusion": "success"}]},
+        {"per_page": 100},
+    )
+    data = collect(gh, "octo", "demo", options(), NOW)
+    assert data.unavailable == {}
 
 
 # ------------------------------------------------------- sources that fail

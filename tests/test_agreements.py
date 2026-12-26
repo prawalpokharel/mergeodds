@@ -162,6 +162,45 @@ def test_a_sentence_about_a_cla(sentence, status):
     assert cla(sentence) == status
 
 
+@pytest.mark.parametrize(
+    ("sentence", "status"),
+    [
+        (
+            "Copyright must be assigned to the Free Software Foundation before your patch can be"
+            " accepted.",
+            FOUND,
+        ),
+        ("The copyright of your patch has to be assigned to the foundation.", FOUND),
+        ("Copyright in your contribution needs to be transferred to us.", FOUND),
+        ("Copyright of all contributions must first be assigned to the project.", FOUND),
+        ("Copyright ownership must be transferred to the foundation.", FOUND),
+        ("Before we can merge your patch, copyright must be assigned to the foundation.", FOUND),
+        ("We cannot accept patches until copyright has been assigned to the foundation.", FOUND),
+        ("We cannot merge a patch unless its copyright is assigned to the foundation.", FOUND),
+        ("Patches are only accepted once the copyright has been transferred to us.", FOUND),
+        ("We require that copyright be assigned to the foundation.", FOUND),
+        ("We require the copyright to be assigned to the foundation.", FOUND),
+        ("Copyright does not have to be assigned to us.", NOT_REQUIRED),
+        ("Copyright doesn't need to be transferred to anyone.", NOT_REQUIRED),
+        ("Copyright need not be assigned.", NOT_REQUIRED),
+        ("Copyright no longer has to be assigned to the foundation.", NOT_REQUIRED),
+        ("Copyright is not assigned to the project; you keep it.", NOT_REQUIRED),
+        # Who owns it, a notice, and things that are assigned to somebody.
+        ("Copyright is assigned to the respective authors.", NOT_FOUND),
+        ("The copyright of each file must be assigned to its author in the header.", NOT_FOUND),
+        ("The copyright was assigned to the foundation in 2012.", NOT_FOUND),
+        ("The copyright of this guide is assigned to the foundation.", NOT_FOUND),
+        ("Ask the person to whom the copyright has been assigned.", NOT_FOUND),
+        ("Files whose copyright has been assigned to the foundation have a notice.", NOT_FOUND),
+        ("Copyright notices must be assigned a year.", NOT_FOUND),
+        ("Copyright headers must be added to new files.", NOT_FOUND),
+        ("Copyright must be respected. Tasks will be assigned to volunteers.", NOT_FOUND),
+    ],
+)
+def test_a_copyright_assignment_with_the_noun_in_front(sentence, status):
+    assert cla(sentence) == status
+
+
 def test_the_words_agreement_and_certificate_ask_for_nothing():
     assert cla("It is not a Contributor License Agreement.") == MENTIONED
     assert dco("The Developer Certificate of Origin is a short text of 2004.") == MENTIONED

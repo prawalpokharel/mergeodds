@@ -91,11 +91,13 @@ def test_outside_contributors(recorded):
         "inspected": 40,
         "responded": 27,
         "no_response": 13,
+        "response_unknown": 0,
         "median_hours_to_first_response": 28.42,
         "p90_hours_to_first_response": 331.39,
         "closed_unmerged_inspected": 29,
         "closed_no_human_comment": 12,
         "closed_no_human_comment_by": {"author": 4, "bot": 2, "other": 6},
+        "closed_human_comment_unknown": 0,
         "share_closed_no_human_comment": 0.3,
     }
 
@@ -119,7 +121,8 @@ def test_the_counts_add_up(recorded):
     )
     for group in report["groups"].values():
         assert group["prs"] == group["merged"] + group["closed_unmerged"] + group["open"]
-        assert group["inspected"] == group["responded"] + group["no_response"]
+        answers = group["responded"] + group["no_response"] + group["response_unknown"]
+        assert group["inspected"] == answers
         assert group["closed_no_human_comment"] == sum(group["closed_no_human_comment_by"].values())
         assert group["closed_no_human_comment"] <= group["closed_unmerged_inspected"]
 
@@ -132,6 +135,7 @@ def test_sampling(recorded):
             "of": 89,
             "cap": 40,
             "no_timeline": 0,
+            "cut_timelines": 0,
             "complete": False,
             "stopped_by": "sample_cap",
         },
@@ -140,6 +144,7 @@ def test_sampling(recorded):
             "of": 15,
             "cap": 0,
             "no_timeline": 0,
+            "cut_timelines": 0,
             "complete": False,
             "stopped_by": "not_requested",
         },
@@ -162,6 +167,7 @@ def test_gates_of_the_recorded_run(recorded):
         "inspected": 40,
         "closed_by_bot": [3127, 3131],
         "bots": {"github-actions[bot]": 2},
+        "close_not_read": 0,
     }
     assert gates["bot_closures"]["evidence"][1] == {
         "where": "comment by github-actions[bot] on pull request #3127",
@@ -199,7 +205,7 @@ def test_gates_of_the_recorded_run(recorded):
         "required status checks on the default branch",
         "checks and statuses of pull request #3051",
         "marshmallow-code/.github: CONTRIBUTING.md",
-        "bot comments on 40 inspected pull requests",
+        "the first 300 characters of bot comments on 40 inspected pull requests",
     ]
 
 
@@ -371,6 +377,61 @@ def test_note_when_the_reading_ended_early_for_no_named_reason(recorded):
     assert "in a fixed random order" not in text
 
 
+def with_cut_timelines(recorded, response: int, comment: int, cut: int):
+    """The recorded report as it would be if some of its 40 timelines had been cut."""
+    _, report = recorded
+    group = report["groups"]["outside"]
+    return report_with(
+        recorded,
+        sampling__outside__cut_timelines=cut,
+        groups__outside__no_response=group["no_response"] - response,
+        groups__outside__response_unknown=response,
+        groups__outside__closed_human_comment_unknown=comment,
+    )
+
+
+def test_a_cut_timeline_is_counted_and_never_called_silent(recorded):
+    text = render_text(with_cut_timelines(recorded, response=2, comment=1, cut=2), 100)
+    lines = text.splitlines()
+    unanswered = recorded[1]["groups"]["outside"]["no_response"]
+    row = next(line for line in lines if "no human response so far" in line)
+    assert f"{unanswered - 2} of 38, 2 not known" in row
+    row = next(line for line in lines if "closed with no human comment" in line)
+    assert " of 39 (" in row and "), 1 not known" in row
+    assert (
+        "2 timelines were cut after 500 events, the most that are read. No person had commented "
+        "up to there, so whether somebody did later is not known."
+    ) in " ".join(text.split())
+    one = " ".join(render_text(with_cut_timelines(recorded, 1, 0, 1), 100).split())
+    assert "1 timeline was cut after 500 events" in one
+
+
+def test_nothing_is_said_about_cut_timelines_when_there_is_none(recorded):
+    text = render_text(recorded[1])
+    assert "not known" not in text and "cut after" not in text
+
+
+def test_a_cut_timeline_of_a_member_is_counted_too(recorded):
+    text = render_text(report_with(recorded, sampling__inside__cut_timelines=1))
+    assert "1 timeline was cut after 500 events" in " ".join(text.split())
+
+
+def test_when_every_timeline_was_cut_the_rows_say_not_known(recorded):
+    changed = report_with(
+        recorded,
+        sampling__outside__cut_timelines=40,
+        groups__outside__responded=0,
+        groups__outside__no_response=0,
+        groups__outside__response_unknown=40,
+        groups__outside__closed_human_comment_unknown=40,
+    )
+    lines = [" ".join(line.split()) for line in render_text(changed).splitlines()]
+    assert "no human response so far not known –" in lines
+    assert "closed with no human comment not known –" in lines
+    row = compare_row(changed)
+    assert (row[5], row[6]) == ("not known", "not known")
+
+
 def test_no_token_hint_for_someone_who_has_one(recorded):
     text = render_text(report_with(recorded, api__authenticated=True))
     assert "Set GITHUB_TOKEN" not in text
@@ -436,6 +497,7 @@ def test_asking_for_more_than_the_cache_holds_stops_as_offline():
         "of": 89,
         "cap": 60,
         "no_timeline": 0,
+        "cut_timelines": 0,
         "complete": False,
         "stopped_by": "offline",
     }
@@ -561,6 +623,20 @@ def test_compare_row_words_for_a_sign_off_or_an_agreement(recorded, status, word
 def test_compare_row_without_timelines():
     row = compare_row(collected(sample=0))
     assert (row[5], row[6]) == ("–", "–")
+
+
+def test_compare_row_with_a_cut_timeline(recorded):
+    report = with_cut_timelines(recorded, response=1, comment=2, cut=2)
+    group = report["groups"]["outside"]
+    row = compare_row(report)
+    assert row[5].endswith(f"({group['responded']}/39 answered, 1 not known)")
+    assert row[6].endswith("(n=38, 2 not known)")
+    lines = render_compare([report]).splitlines()
+    assert lines[-1] == (
+        "Not known: the timeline was cut after 500 events, the most that are read, before a "
+        "person had commented."
+    )
+    assert "Not known:" not in render_compare([recorded[1]])
 
 
 def test_compare_table(recorded):

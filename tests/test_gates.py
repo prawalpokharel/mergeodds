@@ -70,15 +70,20 @@ def guide(text: str) -> SourceFile:
     return source("CONTRIBUTING.md", text, policy.KIND_CONTRIBUTING)
 
 
-def pulls_and_details(spec: dict[int, tuple[dict, list[dict]]]):
-    """``{number: (pull request fields, raw timeline events)}`` to pulls and details."""
+def pulls_and_details(spec: dict[int, tuple[dict, list[dict]]], partial=()):
+    """``{number: (pull request fields, raw timeline events)}`` to pulls and details.
+
+    ``partial`` has the numbers whose timeline goes on after these events.
+    """
     pulls, details, timelines = [], {}, {}
     for number, (fields, events) in spec.items():
         pull = pull_from_json(slim_pull(api_pull(number, **fields)))
         pulls.append(pull)
         if events is not None:
             timelines[number] = slim_timeline(events)
-            details[number] = detail_from_timeline(pull, timelines[number])
+            details[number] = detail_from_timeline(
+                pull, timelines[number], partial=number in partial
+            )
     return pulls, details, timelines
 
 
@@ -187,6 +192,7 @@ def test_bot_closures_quote_what_the_bot_wrote():
         "inspected": 4,
         "closed_by_bot": [2, 3, 4],
         "bots": {"github-actions[bot]": 2, "stale[bot]": 1},
+        "close_not_read": 0,
     }
     # The same message on two pull requests is quoted once. The person is masked.
     assert [(e.where, e.quote) for e in gate.evidence] == [
@@ -222,6 +228,41 @@ def test_a_merge_done_by_a_bot_is_not_a_bot_closure():
     gate = bot_closure_gate(repo_data(pulls=pulls), details)
     assert (gate.status, gate.summary) == ("not_observed", "none of the 2 inspected outside PRs")
     assert gate.evidence == []
+
+
+def test_a_close_after_the_part_that_was_read_is_not_known():
+    first = [api_comment("maintainer", "2026-05-01T11:00:00Z")]
+    close = [api_action("closed", "stale[bot]", "2026-05-09T10:00:00Z", "Bot")]
+    closed = {"closed": "2026-05-09T10:00:00Z"}
+    pulls, details, _ = pulls_and_details(
+        {
+            1: (closed, first),  # the bot's close is on a later page
+            2: (closed, [*first, *close]),
+            3: ({}, first),
+        },
+        partial={1, 2, 3},
+    )
+    gate = bot_closure_gate(repo_data(pulls=pulls), details)
+    assert gate.summary == "1 of the 2 inspected outside PRs, 1 not known"
+    assert gate.status == "observed"
+    assert gate.extra["close_not_read"] == 1
+    assert gate.note == (
+        "1 of the inspected pull requests was closed after the part of the timeline that was "
+        "read, so who closed it is not known."
+    )
+
+    pulls, details, _ = pulls_and_details({1: (closed, first), 3: ({}, first)}, partial={1})
+    gate = bot_closure_gate(repo_data(pulls=pulls), details)
+    assert (gate.status, gate.summary) == (
+        "not_observed",
+        "none of the 1 inspected outside PRs, 1 not known",
+    )
+
+    pulls, details, _ = pulls_and_details({1: (closed, first), 2: (closed, first)}, partial={1, 2})
+    gate = bot_closure_gate(repo_data(pulls=pulls), details)
+    assert (gate.status, gate.summary) == (UNKNOWN, "not known")
+    assert "2 of the inspected pull requests were closed after" in gate.note
+    assert "who closed them is not known" in gate.note
 
 
 def test_bot_closures_need_timelines():
@@ -357,7 +398,10 @@ def test_sign_off_from_a_bot_comment():
     assert gate.status == FOUND
     assert gate.evidence[0].where == "comment by dco-helper[bot] on pull request #1"
     assert gate.evidence[0].quote == "@… one commit is missing a Signed-off-by line."
-    assert "bot comments on 1 inspected pull requests" in gate.checked
+    looked = "the first 300 characters of bot comments on 1 inspected pull requests"
+    assert looked in gate.checked
+    cut = signoff_gate(repo_data(pulls=pulls, timelines=timelines, partial={1}), details)
+    assert f"{looked}, 1 of them read in part" in cut.checked
 
 
 # ------------------------------------------------------------------------- CLA
@@ -560,6 +604,33 @@ def test_sources_that_could_not_be_read_are_named_in_the_note():
     assert gate.note == "Not read: branch rules (HTTP 403), files (rate limit reached)."
 
 
+def test_a_part_that_was_not_read_is_named_beside_not_found():
+    data = repo_data(
+        unavailable={
+            "files": "5 past the first 16",
+            "file list": "HTTP 502",
+            "commit statuses": "all after the first 100 of 130",
+            "check runs": "all after the first 100 of 240",
+        }
+    )
+    note = (
+        "Not read: check runs (all after the first 100 of 240), commit statuses (all after the "
+        "first 100 of 130), file list (HTTP 502), files (5 past the first 16)."
+    )
+    assert (cla_gate(data, {}).status, cla_gate(data, {}).note) == (NOT_FOUND, note)
+    assert (signoff_gate(data, {}).status, signoff_gate(data, {}).note) == (NOT_FOUND, note)
+
+
+def test_a_file_list_that_github_cut_is_noted_for_every_gate_that_reads_files():
+    data = repo_data(tree={"truncated": True, "candidates": []})
+    note = "The repository is too large for one file listing, so some files were not seen."
+    assert cla_gate(data, {}).note == signoff_gate(data, {}).note == note
+    assert note in ai_policy_gate(data).note
+    # A gate that was found needs no such note.
+    data.files = [guide("You must sign the CLA.\n")]
+    assert (cla_gate(data, {}).status, cla_gate(data, {}).note) == (FOUND, None)
+
+
 # ----------------------------------------------------------------- CI approval
 
 
@@ -737,6 +808,13 @@ def test_a_linked_contributing_page_is_named_and_not_read():
     )
 
 
+def test_the_number_of_linked_pages_that_are_not_named_is_given():
+    links = [f"https://example.org/{n}/contributing" for n in range(5)]
+    gate = ai_policy_gate(repo_data(files=[guide("\n".join(f"See {link} too." for link in links))]))
+    assert gate.extra["linked_not_read"] == links
+    assert gate.note.endswith(f"not read: {', '.join(links[:3])} and 2 more.")
+
+
 def test_a_policy_in_another_repository_is_named_when_the_verdict_is_unclear():
     text = (
         "Please read our AI tool policy at "
@@ -783,8 +861,17 @@ def test_notes_when_the_files_could_not_be_listed():
 def test_a_note_when_some_files_could_not_be_read():
     data = repo_data(unavailable={"files": "not in the cache"})
     note = ai_policy_gate(data).note
-    assert "Some of the files could not be read (not in the cache)." in note
+    assert "Some of the files were not read (not in the cache)." in note
     assert "file list" not in note
+
+
+def test_a_file_over_a_limit_is_not_called_absent():
+    reason = "CONTRIBUTING.md is above 400 KB"
+    data = repo_data(unavailable={"files": reason}, left_out=["CONTRIBUTING.md"])
+    gate = ai_policy_gate(data)
+    assert gate.note == f"Some of the files were not read ({reason})."
+    assert gate.extra["files_left_out"] == ["CONTRIBUTING.md"]
+    assert "files_left_out" not in ai_policy_gate(repo_data()).extra
 
 
 def test_every_matched_policy_line_is_kept_as_evidence():
@@ -842,6 +929,24 @@ def test_a_full_page_of_held_runs_reports_the_total():
         "Of the newest 100, 100 are on 40 fork commits in the window"
     )
     assert len(gate.evidence) == 3
+
+
+def test_older_held_runs_that_were_not_read_are_noted():
+    # The newest 100 are all after the end of the window, 2026-06-01.
+    runs = [run(n, f"{n:040x}", created_at="2026-06-10T08:00:00Z") for n in range(100)]
+    gate = ci_approval_gate(repo_data(runs={"total_count": 350, "runs": runs}))
+    assert (gate.status, gate.summary) == (
+        "not_observed",
+        "none of the newest 100 held runs is on a fork commit in the window",
+    )
+    assert gate.note.endswith(
+        "GitHub lists 350 held runs since 2026-03-03. The older ones were not read."
+    )
+    assert gate.extra == {"held_runs": 350}
+    # With 100 in all, nothing is left to read.
+    gate = ci_approval_gate(repo_data(runs={"total_count": 100, "runs": runs}))
+    assert gate.summary == "no run is waiting for approval"
+    assert "not read" not in gate.note
 
 
 def test_a_held_run_on_a_branch_of_the_repository_is_not_an_outside_run():

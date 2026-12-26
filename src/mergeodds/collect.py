@@ -21,7 +21,15 @@ from .github import (
     format_time,
     parse_time,
 )
-from .metrics import INSIDE, OUTSIDE, PullRequest, group_of, is_bot, sample_order
+from .metrics import (
+    INSIDE,
+    OUTSIDE,
+    PullRequest,
+    detail_from_timeline,
+    group_of,
+    is_bot,
+    sample_order,
+)
 
 Progress = Callable[[str], None]
 
@@ -172,12 +180,16 @@ _TIMELINE_EVENTS = {
 }
 
 
+# How much of a bot's comment is kept. No text of a person's comment is.
+BOT_COMMENT_CHARACTERS = 300
+
+
 def slim_timeline(data: Any) -> list[dict[str, Any]]:
     """Keep comments, reviews and close, merge and reopen events.
 
     Commit events are dropped, and with them the names and email addresses they
     carry. Comment text is kept only for bot accounts, where it can be evidence
-    of a CLA check, and only its first 300 characters.
+    of a CLA check, and only its first BOT_COMMENT_CHARACTERS characters.
     """
     events = []
     for item in _objects(data, "the timeline", "a timeline event"):
@@ -206,7 +218,7 @@ def slim_timeline(data: Any) -> list[dict[str, Any]]:
         if url := item.text("html_url"):
             event["url"] = url
         if (body := item.text("body")) and is_bot(person["login"], person["type"]):
-            event["body"] = " ".join(body.split())[:300]
+            event["body"] = " ".join(body.split())[:BOT_COMMENT_CHARACTERS]
         events.append(event)
     return events
 
@@ -362,6 +374,7 @@ def slim_status(data: Any) -> dict[str, Any]:
     answer = _Object(data, "the commit status")
     return {
         "state": answer.text("state"),
+        "total_count": answer.number("total_count"),
         "statuses": [
             {
                 "context": status.text("context"),
@@ -460,6 +473,7 @@ class RepoData:
     options: Options
     pulls: list[PullRequest] = field(default_factory=list)
     timelines: dict[int, list[dict[str, Any]]] = field(default_factory=dict)
+    partial: set[int] = field(default_factory=set)  # timelines that go on after the part read
     no_timeline: set[int] = field(default_factory=set)  # chosen, and GitHub answered 404
     wanted: dict[str, int] = field(default_factory=dict)  # group -> PRs that could be inspected
     stopped_by: str | None = None  # "rate_limit" or "offline" when reading had to stop early
@@ -467,6 +481,7 @@ class RepoData:
     rules: list[dict[str, Any]] | None = None
     tree: dict[str, Any] | None = None
     files: list[SourceFile] = field(default_factory=list)
+    left_out: list[str] = field(default_factory=list)  # files over one of the two limits below
     runs: dict[str, Any] | None = None
     checks: dict[str, Any] | None = None
     unavailable: dict[str, str] = field(default_factory=dict)
@@ -474,6 +489,14 @@ class RepoData:
     @property
     def full_name(self) -> str:
         return f"{self.owner}/{self.name}"
+
+    def not_read(self, source: str, reason: str) -> None:
+        """Note why a source, or a part of it, is missing from the report."""
+        said = self.unavailable.get(source)
+        if said is None:
+            self.unavailable[source] = reason
+        elif reason not in said.split("; "):
+            self.unavailable[source] = f"{said}; {reason}"
 
 
 class ListingIncomplete(GitHubError):
@@ -523,17 +546,24 @@ def estimate_pull_count(gh: GitHub, full_name: str, since: datetime) -> int | No
     return count if isinstance(count, int) else None
 
 
-_LIST_PARAMS = {"state": "all", "sort": "created", "direction": "desc", "per_page": 100}
+# The most that GitHub sends in one answer.
+_PER_PAGE = 100
+_LIST_PARAMS = {"state": "all", "sort": "created", "direction": "desc", "per_page": _PER_PAGE}
 # API requests one report makes besides the pull request list and the timelines.
 _GATE_REQUESTS = 7
-# A long thread is read up to this many pages of 100 events.
+# A long thread is read up to this many pages. The report counts the threads that go on.
 _TIMELINE_PAGES = 5
+TIMELINE_EVENTS = _TIMELINE_PAGES * _PER_PAGE
 
 
 def fetch_pulls(
     gh: GitHub, full_name: str, since: datetime, until: datetime, progress: Progress = _quiet
 ) -> list[PullRequest]:
-    """Every pull request created in the window, newest first."""
+    """Every pull request created in the window, newest first.
+
+    There is no limit on the number of pages: the shares in a report are over the
+    whole window, and a part of the list would hold the newest pull requests only.
+    """
     params = dict(_LIST_PARAMS)
     pulls: dict[int, PullRequest] = {}
     pages = 0
@@ -577,19 +607,21 @@ def fetch_timeline(
     pr: PullRequest,
     now: datetime,
     extra_bots: Iterable[str] = (),
-) -> list[dict[str, Any]]:
-    """Comments, reviews and close events of one pull request.
+) -> tuple[list[dict[str, Any]], bool]:
+    """Comments, reviews and close events of one pull request, and whether more follow.
 
     Long threads span several pages. The first response is at the start, so
-    later pages are read only while no person has responded yet.
+    later pages are read only while no person has responded yet, and at most
+    ``_TIMELINE_PAGES`` in all. The second value is True when the thread goes on
+    after the part that was read.
     """
     events: list[dict[str, Any]] = []
-    author = (pr.author or "").lower()
+    more = False
     path = f"/repos/{full_name}/issues/{pr.number}/timeline"
     max_age, fetched_after = _timeline_cache_rule(pr, now)
     pages = gh.paginate(
         path,
-        {"per_page": 100},
+        {"per_page": _PER_PAGE},
         slim=slim_timeline,
         max_age=max_age,
         fetched_after=fetched_after,
@@ -597,16 +629,10 @@ def fetch_timeline(
     )
     for page in pages:
         events.extend(page.data or [])
-        answered = any(
-            e["event"] in ("commented", "reviewed")
-            and e.get("login")
-            and e["login"].lower() != author
-            and not is_bot(e.get("login"), e.get("type"), extra_bots)
-            for e in events
-        )
-        if answered:
+        more = page.next_url is not None
+        if detail_from_timeline(pr, events, extra_bots).human_feedback:
             break
-    return events
+    return events, more
 
 
 _OWNER_FALLBACKS = (
@@ -635,7 +661,7 @@ def _read_file(gh: GitHub, data: RepoData, repo: str, ref: str, path: str) -> st
     try:
         return gh.raw_file(data.owner, repo, ref, path)
     except OfflineMiss:
-        data.unavailable["files"] = "not in the cache"
+        data.not_read("files", "not in the cache")
         return None
 
 
@@ -654,6 +680,9 @@ def fetch_files(gh: GitHub, data: RepoData, progress: Progress = _quiet) -> None
         ordered = sorted(candidates, key=lambda c: (c["path"].count("/"), c["path"]))
         for candidate in ordered[:_MAX_FILES]:
             if (candidate.get("size") or 0) > _MAX_FILE_BYTES:
+                data.left_out.append(candidate["path"])
+                size = f"{_MAX_FILE_BYTES // 1000} KB"
+                data.not_read("files", f"{candidate['path']} is above {size}")
                 continue
             progress(f"reading {candidate['path']}")
             text = _read_file(gh, data, data.name, sha, candidate["path"])
@@ -661,6 +690,9 @@ def fetch_files(gh: GitHub, data: RepoData, progress: Progress = _quiet) -> None
                 continue
             url = f"https://github.com/{data.full_name}/blob/{sha}/{candidate['path']}"
             data.files.append(SourceFile(candidate["path"], candidate["kind"], text, url))
+        if more := [candidate["path"] for candidate in ordered[_MAX_FILES:]]:
+            data.left_out.extend(more)
+            data.not_read("files", f"{len(more)} past the first {_MAX_FILES}")
     # GitHub falls back to the owner's ".github" repository for a missing
     # CONTRIBUTING file or pull request template. A pull request template there
     # is replaced by the repository's own. A CONTRIBUTING file or an AI policy
@@ -704,15 +736,23 @@ def fetch_gate_sources(gh: GitHub, data: RepoData, progress: Progress = _quiet) 
         try:
             return call()
         except RateLimited:
-            data.unavailable[label] = "rate limit reached"
+            data.not_read(label, "rate limit reached")
             data.stopped_by = "rate_limit"
         except OfflineMiss:
-            data.unavailable[label] = "not in the cache"
+            data.not_read(label, "not in the cache")
         except UnexpectedAnswer:
-            data.unavailable[label] = "GitHub sent an unexpected answer"
+            data.not_read(label, "GitHub sent an unexpected answer")
         except GitHubError as err:
-            data.unavailable[label] = f"HTTP {err.status}" if err.status else str(err)
+            data.not_read(label, f"HTTP {err.status}" if err.status else str(err))
         return None
+
+    def listed(label: str, answer: Any, key: str) -> list[dict[str, Any]]:
+        """One page of a list, with a note when GitHub has more than it sent."""
+        body = (answer.data if answer else None) or {}
+        items = body.get(key) or []
+        if (body.get("total_count") or 0) > len(items) >= _PER_PAGE:
+            data.not_read(label, f"all after the first {len(items)} of {body['total_count']:,}")
+        return items
 
     if branch_name:
         progress("reading branch rules")
@@ -745,7 +785,7 @@ def fetch_gate_sources(gh: GitHub, data: RepoData, progress: Progress = _quiet) 
         )
         data.tree = tree.data if tree else None
     elif "branch" not in data.unavailable:
-        data.unavailable["file list"] = "the default branch has no commit"
+        data.not_read("file list", "the default branch has no commit")
     attempt("files", lambda: fetch_files(gh, data, progress))
 
     progress("reading workflow runs that wait for approval")
@@ -756,7 +796,7 @@ def fetch_gate_sources(gh: GitHub, data: RepoData, progress: Progress = _quiet) 
             {
                 "status": "action_required",
                 "created": f">={data.options.since.strftime('%Y-%m-%d')}",
-                "per_page": 100,
+                "per_page": _PER_PAGE,
             },
             slim=slim_runs,
             allow_404=True,
@@ -771,7 +811,7 @@ def fetch_gate_sources(gh: GitHub, data: RepoData, progress: Progress = _quiet) 
             "check runs",
             lambda: gh.get(
                 f"/repos/{full_name}/commits/{checked.head_sha}/check-runs",
-                {"per_page": 100},
+                {"per_page": _PER_PAGE},
                 slim=slim_check_runs,
                 max_age=LONG_MAX_AGE,
                 allow_404=True,
@@ -781,7 +821,7 @@ def fetch_gate_sources(gh: GitHub, data: RepoData, progress: Progress = _quiet) 
             "commit statuses",
             lambda: gh.get(
                 f"/repos/{full_name}/commits/{checked.head_sha}/status",
-                {"per_page": 100},
+                {"per_page": _PER_PAGE},
                 slim=slim_status,
                 max_age=LONG_MAX_AGE,
                 allow_404=True,
@@ -791,8 +831,8 @@ def fetch_gate_sources(gh: GitHub, data: RepoData, progress: Progress = _quiet) 
             "number": checked.number,
             "url": checked.url,
             "sha": checked.head_sha,
-            "check_runs": ((check_runs.data if check_runs else None) or {}).get("check_runs") or [],
-            "statuses": ((statuses.data if statuses else None) or {}).get("statuses") or [],
+            "check_runs": listed("check runs", check_runs, "check_runs"),
+            "statuses": listed("commit statuses", statuses, "statuses"),
         }
 
 
@@ -812,9 +852,12 @@ def fetch_details(gh: GitHub, data: RepoData, now: datetime, progress: Progress 
                 return
             progress(f"reading {group} pull request {index} of {len(order)}")
             try:
-                data.timelines[number] = fetch_timeline(
+                events, more = fetch_timeline(
                     gh, data.full_name, by_number[number], now, options.extra_bots
                 )
+                data.timelines[number] = events
+                if more:
+                    data.partial.add(number)
             except RateLimited:
                 data.stopped_by = "rate_limit"
                 return

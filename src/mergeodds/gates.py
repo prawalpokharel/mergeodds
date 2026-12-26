@@ -12,7 +12,14 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from . import agreements, policy
-from .collect import KIND_CLA_FILE, KIND_DCO_FILE, KIND_WORKFLOW, RepoData, SourceFile
+from .collect import (
+    BOT_COMMENT_CHARACTERS,
+    KIND_CLA_FILE,
+    KIND_DCO_FILE,
+    KIND_WORKFLOW,
+    RepoData,
+    SourceFile,
+)
 from .github import parse_time
 from .metrics import OUTSIDE, Detail, group_of
 
@@ -138,7 +145,8 @@ def bot_closure_gate(data: RepoData, details: dict[int, Detail]) -> Gate:
 
     A repository can leave pull requests open to everyone in its settings and
     still close some of them with a workflow, for example when the author is not
-    assigned to an issue. That shows up only in the timelines that were read.
+    assigned to an issue. That shows up only in the timelines that were read. A
+    long timeline is not read to its end, so its close can be missing.
     """
     gate = Gate("bot_closures", "Closed by a bot", UNKNOWN, "")
     outside = {
@@ -149,20 +157,36 @@ def bot_closure_gate(data: RepoData, details: dict[int, Detail]) -> Gate:
     if not inspected:
         gate.summary = "not checked (no timeline was read)"
         return gate
-    closed = [
-        n for n in inspected if outside[n].state == "closed" and details[n].closed_by_kind == "bot"
-    ]
+    closers = {n: details[n].closed_by_kind for n in inspected if outside[n].state == "closed"}
+    closed = [n for n, kind in closers.items() if kind == "bot"]
+    unread = sum(1 for kind in closers.values() if kind == "unread")
+    known = len(inspected) - unread
+    if unread:
+        gate.note = (
+            f"{unread} of the inspected pull requests {'was' if unread == 1 else 'were'} closed "
+            "after the part of the timeline that was read, so who closed "
+            f"{'it' if unread == 1 else 'them'} is not known."
+        )
     bots: dict[str, int] = {}
     for number in closed:
         name = details[number].closed_by or "unknown"
         bots[name] = bots.get(name, 0) + 1
-    gate.extra = {"inspected": len(inspected), "closed_by_bot": sorted(closed), "bots": bots}
+    gate.extra = {
+        "inspected": len(inspected),
+        "closed_by_bot": sorted(closed),
+        "bots": bots,
+        "close_not_read": unread,
+    }
+    if not known:
+        gate.summary = "not known"
+        return gate
+    not_known = f", {unread} not known" if unread else ""
     if not closed:
         gate.status = "not_observed"
-        gate.summary = f"none of the {len(inspected)} inspected outside PRs"
+        gate.summary = f"none of the {known} inspected outside PRs{not_known}"
         return gate
     gate.status = "observed"
-    gate.summary = f"{len(closed)} of the {len(inspected)} inspected outside PRs"
+    gate.summary = f"{len(closed)} of the {known} inspected outside PRs{not_known}"
     quoted: set[str] = set()
     for number in closed:
         detail = details[number]
@@ -296,8 +320,19 @@ def _checked_sources(data: RepoData, extra: list[str]) -> list[str]:
     ]
     checked.extend(documents)
     if data.timelines:
-        checked.append(f"bot comments on {len(data.timelines)} inspected pull requests")
+        looked = (
+            f"the first {BOT_COMMENT_CHARACTERS} characters of bot comments on "
+            f"{len(data.timelines)} inspected pull requests"
+        )
+        if data.partial:
+            looked += f", {len(data.partial)} of them read in part"
+        checked.append(looked)
     return checked
+
+
+_LIST_CUT_BY_GITHUB = (
+    "The repository is too large for one file listing, so some files were not seen."
+)
 
 
 def _requirement_gate(
@@ -327,13 +362,15 @@ def _requirement_gate(
         gate.status = MENTIONED
         gate.summary = "mentioned, and the line states no requirement"
         gate.evidence = text[agreements.NAMED]
-    missing = [
-        name
-        for name in ("branch", "branch rules", "check runs", "files")
-        if name in data.unavailable
-    ]
-    if missing and gate.status != FOUND:
-        gate.note = "Not read: " + ", ".join(f"{m} ({data.unavailable[m]})" for m in missing) + "."
+    sources = ("branch", "branch rules", "check runs", "commit statuses", "file list", "files")
+    missing = [f"{name} ({data.unavailable[name]})" for name in sources if name in data.unavailable]
+    notes = []
+    if missing:
+        notes.append(f"Not read: {', '.join(missing)}.")
+    if (data.tree or {}).get("truncated"):
+        notes.append(_LIST_CUT_BY_GITHUB)
+    if notes and gate.status != FOUND:
+        gate.note = " ".join(notes)
     return gate
 
 
@@ -417,13 +454,22 @@ def ci_approval_gate(data: RepoData) -> Gate:
     if not held:
         gate.status = "not_observed"
         gate.summary = "no run is waiting for approval"
+        older_note = ""
+        if own:
+            gate.extra = {"own_branch_runs": len(own)}
+        if page_full and total > len(listed):
+            gate.summary = (
+                f"none of the newest {len(listed)} held runs is on a fork commit in the window"
+            )
+            older_note = (
+                f" GitHub lists {total:,} held runs since {since}. The older ones were not read."
+            )
+            gate.extra["held_runs"] = total
         gate.note = (
             "This does not show that approval is off. An approved run leaves this state, and "
             "GitHub's default for public repositories is to hold runs from first-time "
-            "contributors." + own_note
+            "contributors." + own_note + older_note
         )
-        if own:
-            gate.extra = {"own_branch_runs": len(own)}
         return gate
     commits = {run.get("head_sha") for run in held if run.get("head_sha")}
     outside = [pr for pr in data.pulls if group_of(pr, data.options.extra_bots) == OUTSIDE]
@@ -538,7 +584,7 @@ def ai_policy_gate(data: RepoData) -> Gate:
             )
         )
     notes = []
-    if not sources:
+    if not sources and not data.left_out:
         notes.append(
             "No CONTRIBUTING file, AI policy file, agent instructions or pull request template "
             "was found to read."
@@ -546,18 +592,21 @@ def ai_policy_gate(data: RepoData) -> Gate:
     if "file list" in data.unavailable:
         notes.append(f"The file list could not be read ({data.unavailable['file list']}).")
     if "files" in data.unavailable:
-        notes.append(f"Some of the files could not be read ({data.unavailable['files']}).")
+        notes.append(f"Some of the files were not read ({data.unavailable['files']}).")
+    if data.left_out:
+        gate.extra["files_left_out"] = list(data.left_out)
     if (data.tree or {}).get("truncated"):
-        notes.append(
-            "The repository is too large for one file listing, so some files were not seen."
-        )
+        notes.append(_LIST_CUT_BY_GITHUB)
     if result.verdict == policy.NONE_FOUND and sources:
         notes.append("A policy on a website, a wiki or in another repository is not read.")
     if result.verdict in (policy.NONE_FOUND, policy.UNCLEAR):
         links = _unread_policy_links(data, sources)
         if links:
             gate.extra["linked_not_read"] = links
-            notes.append("Linked from these files and not read: " + ", ".join(links) + ".")
+            named = ", ".join(links[:_MAX_LINKS])
+            if len(links) > _MAX_LINKS:
+                named += f" and {len(links) - _MAX_LINKS} more"
+            notes.append(f"Linked from these files and not read: {named}.")
     gate.note = " ".join(notes) or None
     return gate
 
@@ -575,6 +624,7 @@ _GENERAL_HOSTS = (
     "choosealicense.com",
     "developercertificate.org",
 )
+# Links that the note names. The JSON output has all of them.
 _MAX_LINKS = 3
 
 
@@ -594,7 +644,7 @@ def _unread_policy_links(data: RepoData, sources: list[SourceFile]) -> list[str]
                 continue
             if _POLICY_PATH.search(path) and url not in links:
                 links.append(url)
-    return links[:_MAX_LINKS]
+    return links
 
 
 def evaluate(data: RepoData, details: dict[int, Detail]) -> dict[str, Gate]:
