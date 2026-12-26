@@ -25,7 +25,7 @@ mergeodds pdm-project/pdm --since 2026-07-15
 ```
 
 ```text
-mergeodds 0.1.0  pdm-project/pdm
+mergeodds 0.1.1  pdm-project/pdm
 Pull requests opened 2026-07-15 to 2026-12-04 (142.6 days). GitHub data read between 2026-12-04
 14:40 and 2026-12-09 06:43 UTC.
 178 listed: 145 from outside contributors, 21 from members, owners and collaborators, 12 from bots
@@ -83,7 +83,7 @@ These numbers describe the past and say nothing certain about your pull request.
 lot. Read the linked sources before you rely on a gate.
 ```
 
-The code on this branch printed the report on 2026-12-25 from the cache, with
+Version 0.1.1 printed the report on 2026-12-25 from the cache, with
 `--until 2026-12-04T15:31:04Z --offline` added, so its last line counts answers from the cache.
 The timelines in it were read on 2026-12-04, and the list of pull requests and the gates on
 2026-12-09. The first run, on 2026-12-04 with an empty cache, made 50 API requests and 8 file
@@ -124,7 +124,7 @@ mergeodds marshmallow-code/marshmallow --since 2026-07-15 --until 2026-12-04T12:
 ```
 
 ```text
-mergeodds 0.1.0  marshmallow-code/marshmallow
+mergeodds 0.1.1  marshmallow-code/marshmallow
 Pull requests opened 2026-07-15 to 2026-12-04 (142.5 days). GitHub data as of 2026-12-04 12:41 UTC.
 123 listed: 89 from outside contributors, 15 from members, owners and collaborators, 19 from bots
 (left out).
@@ -156,10 +156,10 @@ and `--json` prints the full reports.
 
 Five reports with timelines need more than the 60 requests an hour that GitHub allows without a
 token. These five were read one at a time over a few hours on 2026-12-04, and the lists and gates
-of all but `pallets/flask` again on 2026-12-09. The code on this branch printed the table above on
-2026-12-25 from that cache, with `--until 2026-12-04T23:59:59Z --offline` added. With `--sample 0`
-a repository costs 7 requests plus one for every 100 pull requests listed, and the two timeline
-columns show a dash.
+of all but `pallets/flask` again on 2026-12-09. Version 0.1.1 printed the table above on 2026-12-25
+from that cache, with `--until 2026-12-04T23:59:59Z --offline` added. With `--sample 0` a repository
+costs 7 requests plus one for every 100 pull requests listed, and the two timeline columns show a
+dash.
 
 The last row shows why the rules belong next to the numbers. This is part of the report for
 `pallets/flask`:
@@ -193,7 +193,7 @@ shortened copy of the output for `pdm-project/pdm`:
 {
   "tool": {
     "name": "mergeodds",
-    "version": "0.1.0"
+    "version": "0.1.1"
   },
   "repo": "pdm-project/pdm",
   "data_read_at": "2026-12-04T14:40:20Z",
@@ -555,8 +555,8 @@ have not seen.
 All 100 were counted six times, each time on finished rules. The first four counts sorted
 the labels into four coarse classes (ban, allowed under conditions, no verdict, nothing stated) and
 gave 58, then 70 three times. Sorted the same way, the fifth and the sixth count give 75 of 100.
-The fifth was made with the rules of release 0.1.0 and the sixth with the current ones, and both
-give the same numbers. The outputs of the fourth and the sixth count are in
+The fifth was made with the rules of 0.1.0 and the sixth with those of 0.1.1, and both give the same
+numbers. The outputs of the fourth and the sixth count are in
 [docs/records](https://github.com/prawalpokharel/mergeodds/blob/main/docs/records/README.md), and the earlier numbers come from
 notes made at the time. The labels are not ground truth, so these figures show agreement between two
 readers and not accuracy.
@@ -637,10 +637,9 @@ account names replaced. See [tests/fixtures/README.md](https://github.com/prawal
 
 ## Status
 
-Version 0.1.0 is on [PyPI](https://pypi.org/project/mergeodds/). The code on this branch has the
-same version number and is newer. It corrects several misread sentences about AI tools and CLAs, a
-run that never ended on a repeated page link, and the rule for reopened pull requests. To get these
-corrections, install from a checkout.
+Version 0.1.1 is on [PyPI](https://pypi.org/project/mergeodds/). It corrects several misread
+sentences about AI tools and CLAs, a run that never ended on a repeated page link, and the rule for
+reopened pull requests. Version 0.1.0 can give a different result in these places.
 
 - Tested: the test suite on Python 3.10, 3.11, 3.12, 3.13, 3.14 and 3.15 on macOS, and real runs
   without a token, on 2026-12-04 against the repositories shown above and on 2026-12-16 against

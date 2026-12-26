@@ -13,6 +13,7 @@ from helpers import (
     recorded_client,
     recorded_options,
 )
+from mergeodds import __version__
 from mergeodds.collect import collect
 from mergeodds.metrics import OUTSIDE, group_of
 from mergeodds.report import (
@@ -246,7 +247,7 @@ def test_a_report_from_old_and_new_answers_names_both_dates(recorded):
 def test_the_terminal_report(recorded):
     _, report = recorded
     lines = render_text(report, 100).splitlines()
-    assert lines[0] == "mergeodds 0.1.0  marshmallow-code/marshmallow"
+    assert lines[0] == f"mergeodds {__version__}  marshmallow-code/marshmallow"
     assert lines[1] == (
         "Pull requests opened 2026-07-15 to 2026-12-04 (142.5 days). "
         "GitHub data as of 2026-12-04 12:41 UTC."
