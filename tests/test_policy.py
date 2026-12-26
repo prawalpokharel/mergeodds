@@ -804,6 +804,63 @@ def test_dedicated_policy_paths(path, dedicated):
     assert is_dedicated_policy_path(path) is dedicated
 
 
+ABOUT_A_GAME = (
+    "# AI\n\nThere are two kinds of AI: one moves the armies and one fights.\n\n"
+    "The interface is used to invoke AI actions.\n\n"
+    "Later it may plan the army of each hero, so that we know what we need to build and"
+    " understand which buildings come first.\n"
+)
+ABOUT_THE_PRODUCT = (
+    "# AI\n\nThe editor works with Copilot and Claude.\n\n"
+    "You must review the generated code before you run it.\n"
+)
+ABOUT_CONTRIBUTIONS = (
+    "# AI\n\nPull requests made with AI tools are welcome.\n\nPlease disclose it.\n"
+)
+
+
+@pytest.mark.parametrize("path", ["docs/AI.md", "docs/developers/AI.md", "docs/llm.md"])
+def test_a_file_called_only_ai_can_be_about_a_program(path):
+    # "AI.md" of a strategy game describes the computer players.
+    assert verdict_of(ABOUT_A_GAME, path, KIND_AI_POLICY) == NONE_FOUND
+    assert verdict_of(ABOUT_THE_PRODUCT, path, KIND_AI_POLICY) == NONE_FOUND
+    assert verdict_of(ABOUT_CONTRIBUTIONS, path, KIND_AI_POLICY) == DISCLOSURE
+    assert verdict_of("# AI\n\nDo not use AI tools.", path, KIND_AI_POLICY) == BAN
+
+
+@pytest.mark.parametrize("path", ["AI.md", ".github/AI.md"])
+def test_a_file_called_only_ai_at_the_top_is_never_passed_over(path):
+    assert verdict_of(ABOUT_A_GAME, path, KIND_AI_POLICY) == UNCLEAR
+    assert verdict_of(ABOUT_CONTRIBUTIONS, path, KIND_AI_POLICY) == DISCLOSURE
+    assert verdict_of("# AI\n\nWe would like to keep it simple.", path, KIND_AI_POLICY) == UNCLEAR
+
+
+@pytest.mark.parametrize(
+    "heading",
+    ["Map rules", "Game modes", "Skirmish", "Multiplayer", "Balance", "Match settings", "Units"],
+)
+@pytest.mark.parametrize("line", ["No AI.", "AI is not allowed.", "AI: off", "AI is allowed."])
+def test_a_bare_line_under_a_heading_about_a_game_decides_nothing(heading, line):
+    # It may be about the computer player.
+    assert verdict_of(f"## {heading}\n\n{line}\n") == UNCLEAR
+    assert verdict_of(f"# Contributing\n\n## {heading}\n\n- {line}\n- Be nice.\n") == UNCLEAR
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "## Map rules\n\nDo not use AI tools.",
+        "## Map rules\n\nNo AI in pull requests.",
+        "## Unit tests\n\nNo AI.",
+        "## Contributing to the game\n\nNo AI.",
+        "## AI policy\n\n### Levels\n\nNo AI.",
+        "## Match the code style\n\nNo AI.",
+    ],
+)
+def test_a_game_heading_does_not_hide_a_rule_about_contributions(text):
+    assert verdict_of(text) == BAN
+
+
 def test_agent_instructions_have_their_own_rule():
     text = "Never open pull requests on your own. Ask the person you work for."
     in_agents = match_file("AGENTS.md", text, KIND_AGENTS)

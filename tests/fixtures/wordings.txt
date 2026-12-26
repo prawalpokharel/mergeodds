@@ -294,8 +294,8 @@ unclear | guide | We are not going to ban AI tools.
 unclear | guide | We have no plans to ban AI tools.
 unclear | guide | We see no reason to forbid AI-generated code.
 unclear | guide | We don't think AI tools are bad.
-unclear | guide | We are not against AI-generated code.
-unclear | guide | We are not opposed to AI-assisted contributions.
+allowed | guide | We are not against AI-generated code.
+allowed | guide | We are not opposed to AI-assisted contributions.
 unclear | guide | We do not use AI-generated code ourselves, but you may.
 unclear | guide | It is not true that we ban AI-generated code.
 unclear | guide | It is a myth that we reject AI-generated pull requests.
@@ -353,6 +353,65 @@ none | guide | We can't accept donations from AI companies.
 none | guide | We do not accept sponsorship from AI vendors.
 none | guide | Our CI does not run on forks, and Copilot cannot read the logs.
 none | guide | Copilot may not be able to open the dev container.
+
+## A restriction that is not made
+allowed | guide | We do not limit the use of AI tools.
+allowed | guide | We don't discourage using AI assistants.
+allowed | guide | We never discourage the use of AI tools.
+allowed | guide | We do not oppose the use of AI coding assistants.
+allowed | guide | We do not penalize the use of AI tools.
+allowed | guide | We do not police the use of AI tools.
+allowed | guide | We do not regulate the use of AI tools.
+allowed | guide | We do not prohibit the use of AI tools.
+allowed | guide | We do not restrict AI-assisted contributions.
+allowed | guide | We don't frown upon AI-generated code.
+allowed | guide | This project does not limit AI use.
+allowed | guide | The project does not object to AI-generated code.
+allowed | guide | Nothing here restricts the use of AI tools.
+allowed | guide | We neither ban nor discourage AI tools.
+allowed | guide | We refuse to ban AI tools.
+allowed | guide | We do not stop anyone from using Copilot.
+allowed | guide | AI tools are not restricted here.
+allowed | guide | AI-generated code is neither banned nor discouraged.
+allowed | guide | You are not prohibited from using AI tools.
+allowed | guide | Nobody is barred from using AI assistants.
+disclosure | guide | We do not prohibit the use of AI tools, but please disclose it.
+disclosure | guide | We do not limit the use of AI tools as long as you disclose it.
+disclosure | guide | We do not discourage AI assistants. Please say which one you used.
+review | guide | We do not restrict the use of AI tools, but you must review every line yourself.
+unclear | guide | We do not automatically ban AI tools.
+unclear | guide | We cannot police the use of AI tools.
+unclear | guide | AI-generated code is not entirely banned.
+unclear | guide | AI tools are not strictly prohibited.
+unclear | guide | We do not encourage the use of AI tools.
+unclear | guide | We do not limit the use of AI tools by maintainers.
+unclear | guide | We do not discourage the use of AI tools in tests.
+unclear | guide | We do not want to restrict AI tools for now.
+unclear | guide | Do not limit yourself to AI tools.
+none | guide | Do not discourage the AI opponent from attacking.
+none | guide | We do not restrict the output of the language model.
+# Who says so: the project, and not its product or somebody else.
+allowed | guide | Our community does not oppose AI tools.
+allowed | guide | These guidelines do not forbid AI-assisted code.
+unclear | guide | The Linux Foundation does not oppose AI tools.
+unclear | guide | Zapier does not restrict AI tools.
+unclear | guide | The gateway does not limit the use of AI models.
+unclear | guide | The plug-in does not restrict which language model you use.
+unclear | guide | Our API does not limit AI-generated content.
+unclear | guide | We are not against AI, but we do not accept AI-generated code.
+review | guide | We do not oppose AI tools, but low-effort AI pull requests will be closed.
+# What stands between the "not" and the verb does not hide the verb.
+ban | guide | Do not use AI tools.
+ban | guide | Do not ever submit AI-generated code.
+ban | guide | We do not under any circumstances accept AI-generated code.
+ban | guide | We do not want or accept AI-generated code.
+ban | guide | We will automatically reject AI-generated code.
+ban | guide | AI-generated pull requests are closed automatically.
+ban | guide | AI-generated code, in whole or in part, is not accepted.
+ban | guide | AI-generated code is not accepted, partly because nobody can say who owns it.
+disclosure | guide | AI assistants are fine. Please say which one you used.
+disclosure | guide | You may use AI tools, but tell us which one you used.
+allowed | guide | AI assistants are fine. When you report a bug, say which compiler you used.
 
 ## Rules with a limit, and phrases that limit nothing
 ban | guide | We do not accept AI-generated code at the moment.

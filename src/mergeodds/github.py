@@ -572,12 +572,25 @@ class GitHub:
         fetched_after: datetime | None = None,
         max_pages: int | None = None,
     ) -> Iterator[Response]:
-        """Yield each page, following the ``Link: rel="next"`` header."""
+        """Yield each page, following the ``Link: rel="next"`` header.
+
+        A link back to a page that was already read would never end, because that
+        page comes from the cache. The rest of the list is then unknown, so this is
+        an error and not the end of the list.
+        """
         rule = {"slim": slim, "max_age": max_age, "fetched_after": fetched_after}
         response = self.get(path, params, **rule)
         pages = 1
         yield response
+        followed = {response.url}
         while response.next_url and (max_pages is None or pages < max_pages):
+            if response.next_url in followed:
+                raise UnexpectedAnswer(
+                    f"page {pages} of the list at {response.url} names a page as the next one "
+                    f"that was already read: {response.next_url}",
+                    url=response.url,
+                )
+            followed.add(response.next_url)
             response = self.get(response.next_url, **rule)
             pages += 1
             yield response

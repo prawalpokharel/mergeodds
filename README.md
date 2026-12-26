@@ -83,13 +83,14 @@ These numbers describe the past and say nothing certain about your pull request.
 lot. Read the linked sources before you rely on a gate.
 ```
 
-This version printed the report on 2026-12-17 from the cache, with
+The code on this branch printed the report on 2026-12-25 from the cache, with
 `--until 2026-12-04T15:31:04Z --offline` added, so its last line counts answers from the cache.
 The timelines in it were read on 2026-12-04, and the list of pull requests and the gates on
 2026-12-09. The first run, on 2026-12-04 with an empty cache, made 50 API requests and 8 file
 downloads: 7 requests for the repository and its gates, 2 for the list of pull requests, 40
 timelines and 1 search, which has its own limit. Both outputs are in
-[docs/records](https://github.com/prawalpokharel/mergeodds/blob/main/docs/records/README.md).
+[docs/records](https://github.com/prawalpokharel/mergeodds/blob/main/docs/records/README.md). A run
+today reads live data, so its numbers will differ.
 
 How to read it:
 
@@ -108,6 +109,31 @@ How to read it:
 
 `--since` takes a date or a span such as `90d` or `26w`. The default is `180d`. `mergeodds --help`
 lists the other options.
+
+### Print a report again
+
+The cache behind the reports in this README holds other people's account names and texts, so it is
+not in the repository. `--offline` cannot print them on your machine, and without it the tool reads
+GitHub as it is today. That goes for the report above, the two `compare` tables, the part of the
+`pallets/flask` report and the JSON below.
+
+One recorded report is in the repository. In a checkout this command prints it without a network:
+
+```bash
+mergeodds marshmallow-code/marshmallow --since 2026-07-15 --until 2026-12-04T12:45:00Z --offline --cache-dir tests/fixtures/cache
+```
+
+```text
+mergeodds 0.1.0  marshmallow-code/marshmallow
+Pull requests opened 2026-07-15 to 2026-12-04 (142.5 days). GitHub data as of 2026-12-04 12:41 UTC.
+123 listed: 89 from outside contributors, 15 from members, owners and collaborators, 19 from bots
+(left out).
+```
+
+The rest of the output is in
+[docs/records](https://github.com/prawalpokharel/mergeodds/blob/main/docs/records/README.md). The
+pull requests, dates and checks in it are real. The account names are replaced, and the documents
+are stand-ins written for the tests, so its CLA and AI policy rows say nothing about that project.
 
 ## Compare repositories
 
@@ -130,9 +156,9 @@ and `--json` prints the full reports.
 
 Five reports with timelines need more than the 60 requests an hour that GitHub allows without a
 token. These five were read one at a time over a few hours on 2026-12-04, and the lists and gates
-of all but `pallets/flask` again on 2026-12-09. This version printed the table above on 2026-12-17
-from that cache, with `--until 2026-12-04T23:59:59Z --offline` added. With `--sample 0` a
-repository costs 7 requests plus one for every 100 pull requests listed, and the two timeline
+of all but `pallets/flask` again on 2026-12-09. The code on this branch printed the table above on
+2026-12-25 from that cache, with `--until 2026-12-04T23:59:59Z --offline` added. With `--sample 0`
+a repository costs 7 requests plus one for every 100 pull requests listed, and the two timeline
 columns show a dash.
 
 The last row shows why the rules belong next to the numbers. This is part of the report for
@@ -261,9 +287,10 @@ rests on, each item with `where`, `quote`, `url` and, for policy lines, the `rul
   `--cache-dir` or `MERGEODDS_CACHE_DIR` moves it. Offline, a file that is not in the cache is left
   out. The report of the repository says so, and a `compare` table does not.
 - **When something goes wrong.** A broken connection is tried three times. An answer that does not
-  have the form GitHub documents ends the run with a one-line message. When the cache folder cannot
-  be written, the report still comes out, a line on stderr says so, and the next run asks GitHub
-  again.
+  have the form GitHub documents ends the run with a one-line message. So does a list whose next
+  page is one that was already read, because the rest of that list is unknown. When the cache folder
+  cannot be written, the report still comes out, a line on stderr says so, and the next run asks
+  GitHub again.
 - **What the cache holds.** API answers are cut down to a short list of fields before they are
   stored. For a pull request these are its number, title, link, state, draft flag and dates, the
   author's login, account type and association, the head commit and its repository, and the base
@@ -309,9 +336,10 @@ was read.
 
 - *First human response* is the earliest comment, review, merge or close by someone who is neither
   the author nor a bot. A merge or a close counts because it is the first thing the author sees
-  when nobody wrote before it. A close that is undone by a reopen within 10 minutes counts as a
-  slip and not as a response. A close that stood longer still counts. Labels, assignments and
-  review requests do not count.
+  when nobody wrote before it. A close that a maintainer takes back within 10 minutes, by reopening
+  the pull request, counts as a slip and not as a response. The close still counts when it stood
+  longer, or when the author or a bot reopened the pull request. Labels, assignments and review
+  requests do not count.
 - *Closed with no human comment* counts pull requests that were closed without a merge and never
   got a comment or review from another person. The share is of all sampled pull requests, and the
   line below it says who closed them.
@@ -338,6 +366,11 @@ was read.
 - text files whose name marks them as an AI policy, such as `AI_POLICY.md` or
   `docs/ai-guidelines.md`, up to three folders deep and outside folders such as `tests`, `examples`
   and `vendor`
+
+A file named only `AI`, `LLM`, `GenAI` or `generative-ai`, such as `docs/AI.md`, may describe a
+program, for example the computer players of a game. It counts as an AI policy when its text names
+AI tools or AI-made work and speaks of contributions. Otherwise only its sentences about AI use
+count. In the root or `.github/` such a file gives "unclear" when no rule is found in it.
 
 Upper and lower case count as the same in these names. At most 16 files are read, those nearest
 the root first, and none above 400 KB.
@@ -394,6 +427,18 @@ about work made with them. Any other sentence that talks about AI is shown and d
   about AI-written issue text or comments, AI co-author trailers, AI-made images, the size of an
   AI-written change, or what a coding agent may do on its own. Narrow rules are shown and never
   decide the verdict.
+- *A restriction that is not made* is a permission and never a ban: "We do not limit the use of AI
+  tools", "We never discourage the use of AI tools", "We are not opposed to AI-assisted patches".
+  Sentences that only come close give "unclear": "The Linux Foundation does not oppose AI tools"
+  speaks for somebody else, "We cannot police the use of AI tools" says what is not enforced, and
+  "We do not encourage AI tools" and "AI-assisted patches are not automatically rejected" leave the
+  question open.
+- *Usually and sometimes.* "AI-generated pull requests will usually be closed" is a ban, because
+  that is what the project does as a rule. Typically, generally, normally, probably, mostly, "in
+  most cases" and similar words are read the same way. With a word for "some of the time" or
+  "perhaps", such as sometimes, often, possibly or "in some cases", the sentence decides nothing
+  and gives "unclear". A permission with a word of either kind gives "unclear" too, because yours
+  may be the exception. Only "generally", "in general" and "as a rule" leave a permission as it is.
 - *A disclosure rule* counts only when what has to be told is the AI use: that AI was used, which
   tool or model, how, which parts it wrote, the prompts, or a note or label that names AI ("Put
   [AI] at the start of the title of your pull request"). "Contributors who use Copilot must mention
@@ -464,6 +509,10 @@ hidden. No verdict is inferred from silence.
   policy page outside the repository, the report names up to three such links as not read.
 - **Policy files are found by their names.** A page of product documentation with a name such as
   `docs/ai_use_cases.md` would be read as an AI policy file. The report lists the files it read.
+- **In a game "AI" can be the computer player.** A bare "No AI" or "AI is not allowed" under a
+  heading about the game, such as "Map rules" or "Multiplayer", gives "unclear". Under a heading
+  that is not recognised as one about a game, the line is read as a rule about contributions, so
+  check the quoted line in a game's repository.
 - **A verdict is what the text says.** It does not show what maintainers do, and "none found" is
   not permission.
 - **Only github.com.** GitHub Enterprise hosts are not supported.
@@ -483,26 +532,32 @@ of 15 with human review. These files were read while the rules were written.
 "reviewed". Its README says that its review passes were made by an AI coding agent that read each
 cited file, so the labels are not hand-verified. 207 of its reviewed repositories are not in the
 first list. They were split in two by a hash of the repository name. One half was read and used to
-revise the rules. The other half stayed sealed: its files and its disagreements were never looked
-at, only counted.
+revise the rules. The other half was sealed, which means that it is only counted.
 
-| label in ai-policy-map | verdict that agrees | half used to revise the rules | sealed half |
+Six of the 100 sealed repositories were read after all. Reviews reported misread sentences in
+neovim, zed, curl and scikit-learn, and bevy and godot were among the games that were used to check
+the word "AI". Rules were changed for some of them. The last column therefore leaves out these six.
+
+| label in ai-policy-map | verdict that agrees | half used to revise the rules | sealed, 94 not read |
 |---|---|---|---|
-| `banned` | ban | 8 of 10 | 3 of 8 |
-| `allowed_with_disclosure` | disclosure required | 28 of 30 | 30 of 35 |
-| `allowed` | allowed, or allowed with human review | 21 of 26 | 7 of 15 |
+| `banned` | ban | 8 of 10 | 3 of 7 |
+| `allowed_with_disclosure` | disclosure required | 28 of 30 | 29 of 34 |
+| `allowed` | allowed, or allowed with human review | 21 of 26 | 7 of 14 |
 | `not_stated` | none found | 2 of 6 | 1 of 7 |
-| all four | | 59 of 72 | 41 of 65 |
+| all four | | 59 of 72 | 40 of 62 |
 
-Two more labels, `human_text_only` and `needs_review`, have no counterpart in mergeodds, so
-35 and 35 repositories are not scored. Of the 13 and 24 disagreements in the table, 11 and 12 are
-repositories where mergeodds answered "unclear". The sealed half agrees less often than the half
-the rules were revised on, so expect more misses on repositories the rules have not seen.
+With the six it is 41 of 65. Two more labels, `human_text_only` and `needs_review`, have no
+counterpart in mergeodds, so 35 and 32 repositories are not scored. Of the 13 and 22 disagreements
+in the table, 11 and 12 are repositories where mergeodds answered "unclear". The sealed half agrees
+less often than the half the rules were revised on, so expect more misses on repositories the rules
+have not seen.
 
-The sealed half was counted five times, each time on finished rules. The first four counts sorted
+All 100 were counted six times, each time on finished rules. The first four counts sorted
 the labels into four coarse classes (ban, allowed under conditions, no verdict, nothing stated) and
-gave 58, then 70 three times. Sorted the same way, the fifth count gives 75 of 100. The outputs of
-the last two counts are in [docs/records](https://github.com/prawalpokharel/mergeodds/blob/main/docs/records/README.md), and the earlier numbers come from
+gave 58, then 70 three times. Sorted the same way, the fifth and the sixth count give 75 of 100.
+The fifth was made with the rules of release 0.1.0 and the sixth with the current ones, and both
+give the same numbers. The outputs of the fourth and the sixth count are in
+[docs/records](https://github.com/prawalpokharel/mergeodds/blob/main/docs/records/README.md), and the earlier numbers come from
 notes made at the time. The labels are not ground truth, so these figures show agreement between two
 readers and not accuracy.
 
@@ -582,11 +637,14 @@ account names replaced. See [tests/fixtures/README.md](https://github.com/prawal
 
 ## Status
 
-Version 0.1.0.
+Version 0.1.0 is on [PyPI](https://pypi.org/project/mergeodds/). The code on this branch has the
+same version number and is newer. It corrects several misread sentences about AI tools and CLAs, a
+run that never ended on a repeated page link, and the rule for reopened pull requests. To get these
+corrections, install from a checkout.
 
 - Tested: the test suite on Python 3.10, 3.11, 3.12, 3.13, 3.14 and 3.15 on macOS, and real runs
   without a token, on 2026-12-04 against the repositories shown above and on 2026-12-16 against
-  `nlohmann/json`. The outputs shown here were printed by this version from the cache.
+  `nlohmann/json`. The outputs shown here were printed from the cache on 2026-12-25.
 - Not tested: Linux and Windows, and any run with a real token. The token path is covered by tests
   on a fake network only.
 

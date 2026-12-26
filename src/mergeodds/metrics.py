@@ -154,10 +154,11 @@ def detail_from_timeline(
     A response is the earliest comment, review, merge or close by a person who
     is not the author and not a bot. A merge or a close counts because it is
     the first reaction the author sees when nobody wrote before it. A close that
-    is reopened within REOPEN_WINDOW does not count: closing and reopening at
-    once is how some projects restart CI. A close that stood for longer was seen
-    as an answer, and a later reopen does not change that. Labels, renames,
-    assignments and review requests do not count.
+    another person than the author reopens within REOPEN_WINDOW does not count:
+    closing and reopening at once is how some maintainers restart CI. When the
+    author reopens it, the author has seen the close. A close that stood for
+    longer was seen as an answer too, and a later reopen does not change that.
+    Labels, renames, assignments and review requests do not count.
     """
     detail = Detail()
     author = (pr.author or "").lower()
@@ -165,7 +166,11 @@ def detail_from_timeline(
     reopened = [
         when
         for event in events
-        if event.get("event") == "reopened" and (when := _event_time(event)) is not None
+        if event.get("event") == "reopened"
+        and (login := event.get("login"))
+        and login.lower() != author
+        and not is_bot(login, event.get("type"), extra_bots)
+        and (when := _event_time(event)) is not None
     ]
     for event in events:
         kind = event.get("event")

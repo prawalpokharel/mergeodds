@@ -711,7 +711,8 @@ _NAMED_RULE = re.compile(
     r"(?:(?:does|do|did|has|have|will|would|can|may|might)(?:\s+not|n['’]t)?\s+"
     r"(?:(?:\w+ly|also|now|no\s+longer|never)\s+){0,2})?"
     r"(?:allow|permit|accept|forbid|forbade|ban|prohibit|disallow|reject|refuse|require|ask|want"
-    r"|expect|welcome|tolerate|encourage|decide|introduce|adopt|merge|take)\w*\b"
+    r"|expect|welcome|tolerate|encourage|decide|introduce|adopt|merge|take|restrict|limit|discourag|oppos|object"
+    r"|frown|penali[sz]|punish|polic|regulat|block|outlaw|curb|curtail)\w*\b"
 )
 # "Be aware that the Zlib maintainers do not accept ...", "the zstd developers reject ..."
 _NAMED_PEOPLE = re.compile(
@@ -719,7 +720,8 @@ _NAMED_PEOPLE = re.compile(
     r"|authors|team|people|folks|foundation|kernel)(?:['’]s?)?\s+(?:\w+\s+){0,2}?"
     r"(?:(?:does|do|did|has|have|will|would|can|may|might)(?:\s+not|n['’]t)?\s+(?:(?:\w+ly|also|now|never)\s+)?)?"
     r"(?:allow|permit|accept|forbid|ban|prohibit|disallow|reject|refuse|require|ask|want|expect|welcome"
-    r"|tolerate|merge|take|close|polic|rule)\w*\b"
+    r"|tolerate|merge|take|close|polic|rule|restrict|limit|discourag|oppos|object|frown|penali[sz]|punish|regulat"
+    r"|block|outlaw)\w*\b"
 )
 _NOT_A_NAME = re.compile(
     r"(?:this|that|these|those|it|an?|each|every\w*|any\w*|i|we|you|they|contribut\w+|all|our|first"
@@ -1359,6 +1361,15 @@ _RULERS = (
     r"(?:project|repo(?:sitory)?|polic(?:y|ies)|rules?|guidelines?|code\s+of\s+conduct|committee"
     r"|council|board|team|TSC|group|maintainers?|owners?))"
 )
+# Who can say "does not restrict AI tools" for the project: its people and rules, or a name.
+# "The gateway does not restrict AI models" is about the product.
+_SPEAKS_FOR_IT = (
+    rf"(?:\b{_RULERS}|\b(?:this|the|our)\s+(?:community|organi[sz]ation|foundation|document|page|section|guide)"
+    r"|(?:^\W*|(?<=[.;:,]\s)|(?<=\bbut\s)|(?<=\bthat\s))"
+    r"(?!(?:It|This|That|These|Those|He|She|They|There|What|Which|Who|One|An?|The|Your|My|His|Her|Their|Its"
+    r"|Nobody|Everyone|Someone|Nothing|Everything)\b)(?-i:[A-Z])[\w.-]*)"
+    r"\s+(?:(?:also|still|now|currently|therefore|however|\w+ly)\s+)?"
+)
 _REFUSED = (
     r"(?:accepted|allowed|permitted|welcome[d]?|tolerated|merged|considered|acceptable"
     r"|authori[sz]ed|wanted)"
@@ -1390,19 +1401,75 @@ _NOT_BE_DONE = (
     r"(?:used|submitted|committed|merged|accepted|included|added|contributed|pushed|posted"
     r"|opened|sent|uploaded|incorporated|relied\s+(?:up)?on|introduced|checked\s+in)"
 )
+# Hedges, read one way in every rule. The first kind means "as a rule" or "probably": "will
+# usually be closed" tells what happens to the next one, so a ban with it is a ban. The second
+# kind means "some of the time" or "perhaps", and a ban with it is only shown. Beside a
+# permission both kinds leave the question open.
+_CASES = r"(?:\w+\s+)?(?:cases|situations|instances|circumstances)"
+_AS_A_RULE = (
+    r"(?:typically|usually|generally(?:\s+speaking)?|normally|commonly|ordinarily|routinely|customarily|habitually"
+    r"|mostly|mainly|largely|primarily|chiefly|for\s+the\s+most\s+part|most\s+of\s+the\s+time"
+    r"|on\s+the\s+whole|in\s+general|as\s+a\s+(?:general\s+)?rule"
+    r"|probably|presumably|(?<!more )(?<!less )likely"
+    r"|(?:almost|nearly|virtually|practically)\s+(?:always|certainly)"
+    rf"|in\s+(?:most|almost\s+all|nearly\s+all)\s+{_CASES}|in\s+all\s+(?:likelihood|probability))"
+)
+_SOME_OF_THE_TIME = (
+    r"(?:sometimes|occasionally|often|frequently|regularly|rarely|seldom"
+    r"|(?:hardly|scarcely|barely)(?:\s+ever)?"
+    r"|possibly|perhaps|maybe|partly|partially|conditionally|provisionally|temporarily|tentatively"
+    r"|selectively|sparingly|(?:more|less)\s+likely|at\s+times|on\s+occasion"
+    r"|from\s+time\s+to\s+time|more\s+or\s+less|up\s+to\s+a\s+point"
+    r"|(?:some|part|half|much)(?:\s+of)?\s+the\s+time|in\s+part"
+    r"|to\s+(?:some|a\s+(?:certain|limited))\s+(?:extent|degree)"
+    rf"|in\s+(?:many|some|certain|rare|few|special|exceptional|specific|selected|other)\s+{_CASES})"
+)
+# Small words that leave a rule as it is: "we will immediately close", "do not knowingly
+# submit". The verbs in "-ly" are none of them, and neither is "only".
+_ADVERB = (
+    r"(?:(?!(?:on|re|app?|supp?|imp?|comp?|rep?|multip)ly\b)\w+ly|ever|even|also|just|still|now|yet"
+    r"|always|then|thus|hence|therefore|hereby|too|both|all|please|first|again|instead|almost|nearly"
+    r"|very|most|quite|more)"
+)
+# After a "not" these say something else: "not necessarily banned", "not fully accepted".
+_NOT_QUITE = (
+    r"(?:always|necessarily|automatically|blindly|immediately|instantly|all|both|often|just|simply"
+    r"|merely|even|entirely|fully|completely|wholly|totally|universally|exactly|equally|strictly"
+    r"|readily|easily|lightly|very|most|quite|more|almost|nearly)"
+)
+# What may stand between "do not" and the verb it forbids: "do not ever submit", "do not allow
+# the use of", "do not try to use". Any other verb there takes the "not" for itself, and the
+# sentence forbids nothing: "we do not discourage the use of AI tools", "you do not have to use
+# AI tools", "we do not track the use of AI tools".
+_BETWEEN = (
+    r"(?:(?:under\s+(?:any|no)\s+circumstances?|in\s+any\s+(?:way|form|case)|at\s+any\s+(?:time|point|stage)"
+    rf"|{_ADVERB}|only|the|an?|any|your|their|to|and|or|go|make|try|attempt|start|begin|continue|keep|bother"
+    r"|dare|resort|copy|cut|take|allow|permit|accept|tolerate|condone|approve|authori[sz]e|of)\s+){0,3}?"
+)
+# Verbs that restrict. With a "not" in front they permit: "we do not limit the use of AI tools".
+_RESTRICT = (
+    r"(?:ban|forbid|prohibit|disallow|bar|block|outlaw|restrict|limit|curb|curtail|constrain|discourage"
+    r"|oppose|object\s+to|disapprove\s+of|frown\s+(?:up)?on|look\s+down\s+(?:up)?on|penali[sz]e|punish"
+    r"|police|regulate)"
+)
+_RESTRICTED = (
+    r"(?:banned|forbidden|prohibited|disallowed|barred|blocked|outlawed"
+    r"|(?:restricted|limited|confined)(?!\s+to\b)|curbed|curtailed|constrained|discouraged|opposed"
+    r"|frowned\s+(?:up)?on|penali[sz]ed|punished|policed|regulated)"
+)
+_NOT_DOING = (
+    r"(?:(?:do|does|will|would)\s+not|don['’]t|doesn['’]t|won['’]t|wouldn['’]t|never|no\s+longer)"
+)
+# "We do not actively discourage", but not "we do not always reject" or "not entirely banned".
+_PLAINLY = (
+    r"(?:(?:currently|presently|actively|explicitly|expressly|formally|officially|specifically|ever"
+    r"|also|in\s+any\s+way)\s+)?"
+)
 _NOT_BE = (
-    r"(?:(?:is|are|was|were|being|be)\s+(?:(?:currently|presently|generally|still|also|therefore|thus|strictly"
-    r"|definitely|simply|just)\s+)?(?:not|never|no longer)"
+    rf"(?:(?:is|are|was|were|being|be)\s+(?:(?:{_AS_A_RULE}|{_ADVERB})\s+)?(?:not|never|no longer)"
     r"|(?:isn't|aren't|won't be|wouldn't be|can't be|cannot be)"
     # not "may or may not be accepted"
     r"|(?<!\bor )(?:will|would|can|shall|should|may|must)\s+(?:not|never|no longer)\s+be)"
-)
-# "Do not ever submit", but not "you do not have to submit", "don't worry if you have never
-# used" or "do not hesitate to use".
-_BETWEEN = (
-    r"(?:(?!(?:have|has|need|worr\w+|hesitat\w+|fear|be|feel|mind|think|care|want|stop|forget|assume"
-    r"|believe|expect|require|ask|tell|object|refuse|reject|ban|forbid|see|know|say|claim|avoid|regret"
-    r"|complain)\b)\w+\s+){0,2}?"
 )
 _RESTRICTED_VERB = (
     r"(?:use[sd]?|using|includ(?:e|es|ing)|contain(?:s|ing)?|incorporat(?:e|es|ing)"
@@ -1470,8 +1537,9 @@ RULES: tuple[Rule, ...] = (
     _rule(
         "ban-not-accepted",
         BAN,
-        rf"{_AI}.{{0,220}}?\b{_NOT_BE}\s+(?:(?!(?:always|necessarily|automatically|all|often|usually"
-        rf"|just|only|simply)\b)\w+\s+)?(?:{_REFUSED}|ok(?:ay)?|fine)\b"
+        rf"{_AI}.{{0,220}}?\b{_NOT_BE}\s+(?:(?!{_NOT_QUITE}\b)(?:{_ADVERB}|{_AS_A_RULE}"
+        r"|an?|being|considered|deemed)\s+)?"
+        rf"(?:{_REFUSED}|ok(?:ay)?|fine)\b"
         # "allowed nowhere in this project", "neither welcome nor accepted"
         rf"|{_AI}.{{0,160}}?\b(?:is|are)\s+(?:\w+\s+)?{_REFUSED}\s+nowhere\b"
         rf"|{_AI}.{{0,160}}?\b(?:is|are)\s+neither\s+{_REFUSED}\s+nor\s+(?!(?:\w+\s+)?(?:banned|forbidden"
@@ -1491,7 +1559,8 @@ RULES: tuple[Rule, ...] = (
         r"|no longer|never)"
         # "We do not, under any circumstances, accept ..."
         r"(?:\s*,[^,.;]{1,40},)?\s+"
-        r"(?:(?!(?:always|necessarily|often|usually|have|has|need|hesitate|refuse|mind)\b)\w+\s+)?"
+        rf"(?:(?:(?!(?:always|necessarily|often)\b){_ADVERB}|{_AS_A_RULE})\s+|\w+\s+(?:and|or)\s+"
+        r"|under\s+(?:any|no)\s+circumstances?\s+)?"
         r"(?:(?:accept|allow|permit|merge|tolerate)\b.{0,180}?"
         r"|take\s+(?:\w+\s+){0,2}?(?:code|contributions?|patch\w*|PRs?|pull requests?|submissions?"
         r"|changes?|work)\b.{0,180}?"
@@ -1513,7 +1582,7 @@ RULES: tuple[Rule, ...] = (
         "ban-forbidden",
         BAN,
         rf"{_AI}.{{0,220}}?(?<!not )(?<!n't )(?<!never )\b(?:is|are|will be|be)\s+"
-        r"(?:(?:(?!not\b|never\b|no\b)\w+\s+){0,2}?"
+        rf"(?:(?:(?:{_AS_A_RULE}|{_SOME_OF_THE_TIME}|{_ADVERB})\s+|\w+\s+(?:and|or)\s+){{0,2}}?"
         r"(?:forbidden|banned|prohibited|unacceptable|disallowed|off[- ]limits|unwelcome)\b"
         # "a hard no", "a no-go", "out of the question".
         r"|(?:an?\s+)?(?:(?:hard|firm|strict|definite|absolute)\s+)?no(?:[- ]go)?\b"
@@ -1550,8 +1619,12 @@ RULES: tuple[Rule, ...] = (
         "ban-forbids",
         BAN,
         rf"\b(?:{_RULERS}"
-        r"(?:'ll|’ll| will)?\s+(?:\w+\s+){0,2}?(?:forbids?|bans?|prohibits?|disallows?|rejects?"
-        r"|refuses?|declines?|(?:have|has)\s+(?:\w+\s+)?(?:forbidden|banned|prohibited|disallowed)"
+        rf"(?:'ll|’ll| will)?\s+(?:(?:{_AS_A_RULE}|{_SOME_OF_THE_TIME}|{_ADVERB}|shall|do|does|can"
+        r"|must"
+        r"|(?:have|has|need|needs|tends?)\s+to)\s+|\w+\s+(?:and|or)\s+){0,2}?"
+        r"(?:forbids?|bans?|prohibits?|disallows?|rejects?"
+        rf"|(?:refuses?|declines?)(?!\s+to\s+{_RESTRICT}\b)"
+        r"|(?:have|has)\s+(?:\w+\s+)?(?:forbidden|banned|prohibited|disallowed)"
         r"|(?:(?:have|has)\s+)?(?:decided|voted|agreed|chose|chosen|resolved)\s+"
         r"(?:to\s+(?:forbid|ban|prohibit|disallow|reject|stop\s+(?:accepting|merging|taking))"
         r"|(?:not\s+to|to\s+not)\s+(?:accept|allow|merge|take)"
@@ -1564,8 +1637,9 @@ RULES: tuple[Rule, ...] = (
         r"|\b(?:we|I|(?:the )?maintainers?)(?:'ll|’ll)?\s+(?:(?:will|shall|do|also)\s+){0,2}?"
         rf"block\s+(?:anyone|people|users|accounts|contributors|those)\b.{{0,80}}?{_AI}"
         # "We will close AI-generated pull requests."
-        r"|\b(?:we|I|(?:the )?maintainers?)(?:'ll|’ll)?\s+(?:(?:will|shall|do|always|also|just"
-        r"|\w+ly)\s+){0,3}?(?:close|revert|delete|remove)\s+"
+        r"|\b(?:we|I|(?:the )?maintainers?)(?:'ll|’ll)?\s+"
+        rf"(?:(?:will|shall|do|tend\s+to|{_AS_A_RULE}"
+        rf"|{_SOME_OF_THE_TIME}|{_ADVERB})\s+){{0,3}}?(?:close|revert|delete|remove)\s+"
         rf"(?:(?:any|all|every|such|the|these|those)\s+)?(?:{_AI}|{_SENT_WORK}\s+(?:that\s+(?:is|are|was|were)\s+)?"
         rf"(?:\w+ly\s+)?{_MADE}\s+(?:by|with|using|via)\s+(?:an?\s+|the\s+)?{_AI})",
     ),
@@ -1614,7 +1688,7 @@ RULES: tuple[Rule, ...] = (
         r"(?:\b(?:do not|don't|(?<!have )(?<!has )(?<!had )(?<!'ve )never|refrain from)"
         r"(?:\s*,[^,.;]{1,40},)?"
         r"|(?:^|[.:;]\s+|\bplease\s+(?:\w+\s+)?"
-        r"|\b(?:must|should|best to|asked to|need to|try to)\s+)"
+        r"|\b(?:must|should|best to|asked to|(?<!not )(?<!n't )(?<!never )need to|try to)\s+)"
         rf"avoid)\s+{_BETWEEN}(?:{_RESTRICTED_VERB}\b"
         rf"|(?<=avoid )(?:the\s+use\s+of\s+)?(?={_AI}(?:\s+(?:tools?"
         r"|assistants?|assistance|agents?|use))?\s*(?:$|[.!,;]|(?:when|for|in|on|while)\s)))"
@@ -1686,7 +1760,8 @@ RULES: tuple[Rule, ...] = (
         r"[\w,/&'’()\"-]+\s+){0,12}?(?<!not )(?<!n't )(?<!never )"
         r"(?<!\bmay )(?<!\bmight )(?<!\bcould )(?<!\bcan )(?<!\bwould )"
         r"(?:will be|are|get|gets|is|be)\s+"
-        r"(?:(?!not\b|never\b)\w+\s+){0,2}?(?:closed|rejected|declined|refused|reverted|removed"
+        rf"(?:(?:{_AS_A_RULE}|{_SOME_OF_THE_TIME}|{_ADVERB})\s+|\w+\s+(?:and|or)\s+){{0,2}}?"
+        r"(?:closed|rejected|declined|refused|reverted|removed"
         r"|deleted|locked|turned\s+(?:away|down)|sent\s+back|thrown\s+(?:away|out)|discarded"
         r"|binned|ignored)\b",
     ),
@@ -2091,6 +2166,11 @@ RULES: tuple[Rule, ...] = (
         r"|(?:mark|tag|identify)\s+(?:it|them|this|these|that|those|the\s+\w+|your\s+\w+)\s+(?:\w+ly\s+)?as\s+such"
         r"|(?:disclose|declare|label|flag|mention|acknowledge|state|note)\s+"
         r"(?:its|their|such|that|this|any\s+such)\s+(?:use|usage|involvement)"
+        # "Please say which one you used.", "Name the tool that helped you."
+        r"|(?:(?:say|state|mention|note|name|specify|indicate|list|write|tell\s+(?:us|(?:the\s+)?reviewers?)"
+        r"|let\s+(?:us|(?:the\s+)?reviewers?)\s+know)\s+(?:which|what)|name\s+the)"
+        r"\s+(?:ones?|tools?|models?|assistants?|agents?)\s+(?:that\s+)?(?:(?:you|they|the\s+author)\s+(?:have\s+|had\s+)?used"
+        r"|(?:was|were|has\s+been)\s+used|helped)\b(?!\s+(?:to\s+(?:build|compile|format|run|test|measure|profile|install)|for\s+the)\b)"
         # "Just tick the box below if you did."
         r"|(?:tick|check|mark|select)\s+(?:the|this|that)\s+(?:\w+\s+)?(?:box|checkbox|option)\b"
         r"[^.;]{0,30}?\bif"
@@ -2356,18 +2436,29 @@ RULES: tuple[Rule, ...] = (
     _rule(
         "permit-not-banned",
         ALLOWED,
-        rf"{_AI}.{{0,160}}?\b(?:is|are|was|were)\s*(?:not|n't|never|no\s+longer)\s+(?:\w+\s+){{0,2}}?"
-        r"(?:forbidden|banned|prohibited|disallowed)\b"
+        rf"{_AI}.{{0,160}}?\b(?:is|are|was|were)\s*(?:not|n't|never|no\s+longer)\s+{_PLAINLY}{_RESTRICTED}"
+        r"(?!\w)"
+        rf"|{_AI}.{{0,160}}?\b(?:is|are)\s+neither\s+{_RESTRICTED}\s+nor\s+(?:{_RESTRICTED}|rejected)\b"
         # "We do not turn away patches written with AI", "... because AI was used"
         r"|\b(?:we|I|maintainers)\s+(?:(?:do|will|would)\s+not|don['’]t|won['’]t|never)\s+(?:turn\s+(?:away|down)|refuse|reject"
         r"|close|decline)\s+[^.;]{0,60}?(?:\b(?:just|only|simply|merely)\s+)?"
         r"(?:(?:(?<=turn away )|(?<=turn down ))[^.;]{0,60}?|\b(?:because|for\s+being"
         rf"|on\s+the\s+grounds)\b[^.;]{{0,60}}?){_AI}"
-        r"|\b(?:we|I|maintainers)\s+neither\s+(?:ban|forbid|prohibit|disallow|reject)\s+nor\s+(?:ban|forbid"
-        rf"|prohibit|disallow|reject|discourage|restrict|limit|police)\b.{{0,60}}?{_AI}"
+        rf"|\b(?:we|I|maintainers)\s+neither\s+(?:{_RESTRICT}|reject)\s+nor\s+(?:{_RESTRICT}|reject)\b"
+        rf".{{0,60}}?{_AI}"
         rf"|{_AI}[^.;]{{0,60}}?\bis\s+(?:not\s+a|no)\s+(?:problem|issue)\b"
-        r"|\b(?:do not|don't|does not|doesn't|will not|won't|no longer)\s+(?:\w+\s+)?"
-        rf"(?:ban|forbid|prohibit|disallow)\b.{{0,80}}?{_AI}"
+        # "We do not limit the use of AI tools", "we refuse to ban them"
+        rf"|{_SPEAKS_FOR_IT}(?:{_NOT_DOING}\s+{_PLAINLY}|(?:refuse|decline)s?\s+to\s+)"
+        rf"{_RESTRICT}\b(?P<what>.{{0,80}}?){_AI}"
+        # "We do not stop anyone from using Copilot", "you are not prohibited from using AI"
+        rf"|{_SPEAKS_FOR_IT}{_NOT_DOING}\s+{_PLAINLY}(?:stop|prevent|keep|deter)\s+(?:you|anyone|anybody|people"
+        rf"|contributors?|authors?|developers?|them)\s+(?:from\s+)?(?:using|employing|working\s+with)\b.{{0,60}}?{_AI}"
+        r"|\b(?:(?:you|contributors?|authors?|people|developers?)\s+(?:are|is)\s+(?:not|never)"
+        rf"|(?:nobody|no\s+one)\s+is)\s+{_PLAINLY}(?:{_RESTRICTED}|prevented|stopped)\s+(?:from|in|for)\s+(?:using"
+        rf"|employing|the\s+use\s+of|(?:your|their)\s+use\s+of|working\s+with)\b.{{0,60}}?{_AI}"
+        # "We are not opposed to AI tools"
+        r"|\b(?:we|I|maintainers|(?:this|the|our)\s+(?:project|team|maintainers))\s*(?:are|am|is|['’]re|['’]m)\s+"
+        rf"not\s+(?:\w+ly\s+)?(?:opposed\s+to|against|hostile\s+to(?:wards?)?)\s+(?P<taken>.{{0,60}}?){_AI}"
         # "We have no objection to chatbots", "whether a model typed it makes no
         # difference", "we don't care if you use Copilot".
         rf"|\bno\s+objections?\s+(?:to|against)\b.{{0,60}}?{_AI}"
@@ -2423,8 +2514,8 @@ RULES: tuple[Rule, ...] = (
         r"\s+(?:you|anyone|contributors?|people)\s+(?:from\s+)?(?:\w+\s+)?(?:using|employing|working\s+with)\b"
         rf".{{0,60}}?{_AI}"
         # "Nothing here forbids the use of AI tools"
-        r"|\bnothing\s+(?:(?:in|about)\s+(?:this|our|the|these)\s+(?:\w+\s+){1,2}?|here\s+)?(?:forbids?|prohibits?|bans?|rules?\s+out)"
-        rf"\s+[^.;]{{0,40}}?{_AI}"
+        r"|\bnothing\s+(?:(?:in|about)\s+(?:this|our|the|these)\s+(?:\w+\s+){1,2}?|here\s+)?"
+        rf"(?:{_RESTRICT}s?|rules?\s+out)\s+[^.;]{{0,40}}?{_AI}"
         r"|\b(?:there (?:is|are) )?no (?:(?:restrictions?|limits?|ban|prohibition)\s+"
         rf"(?:on|against|about|for|regarding)|rules?\s+against)\s+(?:\w+\s+){{0,3}}?{_AI}"
         r"|(?:^|[.:;]\s+)(?:please\s+)?use\s+(?:whatever|any)\s+(?:\w+\s+){0,3}?"
@@ -3353,6 +3444,10 @@ _DEDICATED_NAME = re.compile(
     r"|(?<![a-z])ai[-_ ]?(?:policy|usage|use|covenant|tool|contribution|guidelines|assist)",
     re.IGNORECASE,
 )
+# "AI.md" and "llm.md" may as well describe the computer players of a game or a feature
+# of the product.
+_BARE_NAME = re.compile(r"(?:^|/)\.?(?:ai|llms?|gen[-_]?ai|generative[-_]?ai)\.\w+$", re.IGNORECASE)
+_AT_THE_TOP = re.compile(r"(?:^|\s)(?:\.github/)?[\w.-]+$", re.IGNORECASE)
 _QUOTE_LIMIT = 240
 
 
@@ -4223,6 +4318,8 @@ _FOR_SOME = re.compile(
     # "For students, AI tools are not allowed", "AI tools must not be used by students"
     rf"|(?:^|[.;:]\s+)\W*for\s+{_GROUP}\s*,"
     rf"|\b(?:used|submitted|written|sent|created|opened|generated|posted)\s+by\s+{_GROUP}\b"
+    # "the use of AI tools by maintainers"
+    rf"|\b(?:use|usage)\s+of\s+(?:\w+\s+){{0,2}}?{_AI}(?:[- ]\w+)?\s+by\s+{_GROUP}\b"
     # "AI tools must not be used by children"
     r"|\b(?:used|employed|operated)\s+by\s+(?!(?:you|us|me|any\w*|every\w*|all|contributors?|authors?|submitters?"
     r"|people|developers?|the\s+(?:contributors?|authors?|submitters?|people|project|community)|humans?|others?)\b)\w",
@@ -4250,14 +4347,16 @@ _LIMITS = re.compile(
     r"|inexperienced|unvetted)\s+"
     r"(?:\w+\s+)?(?:contributors?|accounts?|people|users?|authors?|developers?|members?|submitters?)\b"
     # "are often rejected", "ideally, do not use AI"
-    r"|\b(?:often|usually|frequently|typically|sometimes|occasionally|regularly|mostly)\s+(?:be\s+)?(?:\w+ly\s+)?"
+    rf"|\b{_SOME_OF_THE_TIME}\s+(?:to\s+)?(?:be\s+)?(?:\w+ly\s+)?"
     r"(?:closed|rejected|declined|refused|removed|ignored|reverted|turned\s+(?:away|down)|sent\s+back)\b"
     r"|\b(?:ideally|preferably)\b|\b(?:if|where|when(?:ever)?)\s+(?:at\s+all\s+)?possible\b"
-    r"|\b(?:we|maintainers|I)\s+(?:usually|typically|mostly|often|sometimes|occasionally|frequently|largely)\s+"
-    r"(?:do\s+not|don['’]t|cannot|can['’]t|will\s+not|won['’]t|reject|refuse|decline|close|accept|allow|merge)\b"
-    r"|^\W*(?:usually|typically|sometimes|occasionally|often|mostly|for\s+the\s+most\s+part)\b"
-    r"|\bin\s+(?:most|many|some|certain|rare|few|special|exceptional|specific|selected|other)\s+(?:\w+\s+)?(?:cases"
-    r"|situations|instances|circumstances|places|areas|parts)\b"
+    rf"|\b{_RULERS}(?:['’]ll)?\s+(?:(?:will|shall|do|does)\s+)?{_SOME_OF_THE_TIME}\s+"
+    r"(?:do(?:es)?\s+not|don['’]t|doesn['’]t|cannot|can['’]t|will\s+not|won['’]t|(?:reject|refuse|decline"
+    r"|close|revert|delete|remove|ban|forbid|prohibit|disallow|accept|allow|merge)s?)\b"
+    rf"|^\W*{_SOME_OF_THE_TIME}\b"
+    rf"|\bin\s+(?:many|some|certain|rare|few|special|exceptional|specific|selected|other)\s+{_CASES}\b"
+    r"|\bin\s+(?:most|many|some|certain|rare|few|special|exceptional|specific|selected|other)\s+(?:\w+\s+)?"
+    r"(?:places|areas|parts)\b"
     r"|\bwithin\s+(?:\w+\s+)?(?:limits|reason|bounds)\b|\bwithin\s+(?:a|an|one|two|three|\d+)\s"
     # "... as long as the legal situation is open" is a ban for now.
     rf"|\b(?:as|so)\s+long\s+as\b(?!{_OPEN_QUESTION})|\bprovided\s+(?:that\b|the\b|it\b|you\b|they\b|your\b|there\b|we\b|all\b)"
@@ -4351,7 +4450,8 @@ _WHOLE = re.compile(
     r"|behalf|principle)\b"
     r"|(?:any|all|whatever|legal|copyright|licen[cs]ing|practical|such|the|our|these|those|that)\s+purposes?\b"
     r"|(?:any|no|all|these|those|the|current|present|normal)\s+circumstances\b"
-    r"|(?:any|either|each|every|that|this|our)\s+case\b(?!-)"
+    r"|(?:any|either|each|every|that|this|our)\s+case\b(?!-)|all\s+(?:likelihood|probability)\b"
+    rf"|(?:most|all|almost\s+all|nearly\s+all)\s+{_CASES}\b"
     # "in line with our values", "in accordance with the policy", "in order to", "at this time"
     r"|(?:line|accord(?:ance)?|keeping|compliance|agreement)\s+with\b|order\s+to\s+\w+|an?\s+(?:effort|attempt)"
     r"|return|exchange|place|question|addition|practice|reality"
@@ -4525,14 +4625,18 @@ _STATEMENT_ENDS = re.compile(
 )
 
 
-# "Allowed sometimes", "is mostly not accepted". Not "..., mainly for legal reasons".
-_HEDGE = re.compile(
-    r"\b(?:conditionally|provisionally|temporarily|tentatively|sometimes|occasionally|mostly|mainly|partly|partially"
-    r"|largely|primarily|chiefly|seldom|rarely|selectively|sparingly|typically|usually|often|frequently"
-    r"|for\s+the\s+most\s+part|most\s+of\s+the\s+time|at\s+times|now\s+and\s+then|more\s+or\s+less)\b"
-    r"(?!\s+(?:because|due|since|as|so|for|to|out\s+of|on|over|by|with|thanks|in\s+(?:order|line|view|light))\b)",
-    re.IGNORECASE,
+# Not "..., mainly for legal reasons".
+_NOT_A_REASON = (
+    r"(?!\s+(?:because|due|since|as|so|for|to|out\s+of|on|over|by|with|thanks"
+    r"|in\s+(?:order|line|view|light))\b)"
 )
+# "Closed now and then", "is sometimes not accepted".
+_HEDGE = re.compile(rf"\b{_SOME_OF_THE_TIME}\b{_NOT_A_REASON}", re.IGNORECASE)
+# What stays when "usually", "most of the time" and the like are taken out of a ban.
+_A_RULE_ALL_THE_SAME = re.compile(rf",\s*{_AS_A_RULE}\s*,|\b{_AS_A_RULE}\b", re.IGNORECASE)
+# "Usually allowed", "probably fine". "Generally allowed" is a permission.
+_HEDGES_A_PERMIT = rf"(?!(?:generally|in\s+general|as\s+a)\b)(?:{_AS_A_RULE}|{_SOME_OF_THE_TIME})\b"
+_HEDGED_PERMIT = re.compile(rf"\b{_HEDGES_A_PERMIT}{_NOT_A_REASON}", re.IGNORECASE)
 
 
 _AI_NEXT = re.compile(
@@ -4675,13 +4779,18 @@ _BACKGROUND = {
 }
 
 
-def _limit_in_front(clause: str, begin: int, term: int) -> tuple[bool, str | None]:
+def _limit_in_front(
+    clause: str, begin: int, term: int, permits: bool = False
+) -> tuple[bool, str | None]:
     """Whether the text in front of a rule limits it, and what the rule then asks for.
 
     The rule starts at ``begin`` and names AI at ``term``. "With disclosure" asks for
     disclosure, "after a human review" for a review.
     """
     first = min(begin, term)
+    if not permits:
+        before = _A_RULE_ALL_THE_SAME.sub(lambda m: " " * len(m[0]), clause[:first])
+        clause = before + clause[first:]
     front = _IN_FRONT.match(clause, 0, first)
     if front is not None:
         comma = clause.rfind(", ", front.end(), first)
@@ -4690,7 +4799,8 @@ def _limit_in_front(clause: str, begin: int, term: int) -> tuple[bool, str | Non
         about = _about(phrase) if _PERMIT_WITH.match(phrase) else None
         if about is not None:
             return True, about
-        if _NARROWED.match(phrase) or _HEDGE.search(phrase):
+        hedge = _HEDGED_PERMIT if permits else _HEDGE
+        if _NARROWED.match(phrase) or hedge.search(phrase):
             return True, None
         if _adds_a_limit(clause, position=front.end(), ends=ends, front=True):
             return True, None
@@ -4723,14 +4833,29 @@ _ASIDE = re.compile(
 )
 
 
-def _has_limit(clause: str, term_end: int, rule_end: int) -> bool:
-    """True when a ban or permission covers only some times, places, people or work."""
+# "AI-generated code is not accepted, sometimes.", "allowed (normally)"
+_HEDGE_LAST = re.compile(rf"[,(]\s*(?:\w+\s+)?{_SOME_OF_THE_TIME}\W*$", re.IGNORECASE)
+_HEDGED_PERMIT_LAST = re.compile(rf"[,(]\s*(?:\w+\s+)?{_HEDGES_A_PERMIT}\W*$", re.IGNORECASE)
+_HEDGED_PERMIT_FIRST = re.compile(rf"^\W*{_HEDGES_A_PERMIT}{_NOT_A_REASON}", re.IGNORECASE)
+
+
+def _has_limit(clause: str, term_end: int, rule_end: int, permits: bool = False) -> bool:
+    """True when a ban or permission covers only some times, places, people or work.
+
+    "Usually" and "probably" leave a ban as it is, but not a permission (``permits``).
+    """
     plain = _PARENTHETICAL.sub(lambda m: " " * len(m[0]), clause)
+    if not permits:
+        plain = _A_RULE_ALL_THE_SAME.sub(lambda m: " " * len(m[0]), plain)
     start = max(term_end, rule_end)
     after = _NEW_STATEMENT.search(plain, start)
     stated = plain[: after.start()] if after else plain
     stated = _NOT_EVEN.split(stated, maxsplit=1)[0]
     if _LIMITS.search(stated) or _FOR_SOME.search(stated) or _some_of_the_work(stated):
+        return True
+    if (_HEDGED_PERMIT_LAST if permits else _HEDGE_LAST).search(clause, start):
+        return True
+    if permits and _HEDGED_PERMIT_FIRST.match(clause):
         return True
     inserted = _INSERTED.match(stated, term_end)
     if inserted is not None and not _ASIDE.match(inserted["phrase"]):
@@ -4744,7 +4869,9 @@ def _has_limit(clause: str, term_end: int, rule_end: int) -> bool:
         return True
     end = _STATEMENT_ENDS.search(stated, start)
     rule_ends = end.start() if end else len(stated)
-    if _HEDGE.search(stated, term_end, rule_ends):
+    hedge = (_HEDGED_PERMIT if permits else _HEDGE).search(stated, term_end)
+    # "closed now and then" goes on after the "and"
+    if hedge is not None and hedge.start() < rule_ends:
         return True
     return _adds_a_limit(stated[start:rule_ends], turned_away)
 
@@ -5095,7 +5222,7 @@ def _permit_limit(clause: str, hit: re.Match[str]) -> tuple[str, str] | None:
     if (
         _PERMIT_LIMITS.search(stated)
         or _PERMIT_SOME.search(clause, term.end() if term else hit.end())
-        or (term is not None and _has_limit(clause, term.end(), hit.end()))
+        or (term is not None and _has_limit(clause, term.end(), hit.end(), permits=True))
     ):
         # A project that bans AI code can still allow "AI for research".
         aside = _SIDE_USE.search(clause) or _NARROW_USE.search(clause) or _only_text(clause)
@@ -5140,7 +5267,9 @@ def _permit_condition(clause: str, hit: re.Match[str]) -> tuple[str, str] | None
     if marker is None or condition is None:
         term = _AI_RE.search(clause, hit.start(), hit.end())
         begin = term.end() if term else hit.end()
-        limited, about = _limit_in_front(clause, hit.start(), term.start() if term else hit.start())
+        limited, about = _limit_in_front(
+            clause, hit.start(), term.start() if term else hit.start(), permits=True
+        )
         if about is not None:
             rule_id = "permit-if-disclosed" if about == DISCLOSURE else "permit-if-reviewed"
             return about, rule_id
@@ -5668,7 +5797,7 @@ def _clause_categories(
                 continue
             if _ELSEWHERE.search(clause) or _ONLY_FOR_TEXT.search(clause):
                 continue
-            if rule.id == "permit-we-allow" and not _permits_ai_work(clause, hit):
+            if not _permits_ai_work(clause, hit):
                 continue
             named = [
                 term for term in _AI_RE.finditer(clause, item or 0) if term.end() > hit.start()
@@ -5741,6 +5870,40 @@ def _tool_named(match: re.Match[str]) -> str:
     return f"{match['front']}an AI tool" if match["front"] else "AI"
 
 
+# "Will be automatically closed", "auto-closed": how it is closed, not how the work was made.
+_CLOSED_BY_A_BOT = re.compile(
+    r"(?<!not )(?<!n't )(?<!never )(?<!not be )(?<!never be )\b(?:automatically\s+|auto-?)"
+    r"(?=(?:clos|reject|declin|refus|revert|remov|delet|block|bann|discard|ignor|lock)(?:e|ed|es|ing)?\b)",
+    re.IGNORECASE,
+)
+# Hedges with "and" or "so" in them, which would otherwise start another statement.
+_NOW_AND_THEN = re.compile(
+    r"\b(?:(?:every\s+)?now\s+and\s+(?:then|again)|once\s+in\s+a\s+while|every\s+so\s+often"
+    r"|here\s+and\s+there)\b",
+    re.IGNORECASE,
+)
+_BY_AND_LARGE = re.compile(r"\b(?:by\s+and\s+large|more\s+often\s+than\s+not)\b", re.IGNORECASE)
+# "They are in general allowed", and not "AI tools are in general use".
+_IN_GENERAL = re.compile(
+    r"\b(is|are|be)\s+(?:in\s+general|generally\s+speaking|as\s+a\s+(?:general\s+)?rule)"
+    r"(?=\s+(?:(?:not|never|very|quite|perfectly)\s+)?"
+    r"(?:\w+ed|(?:un)?welcome|forbidden|fine|ok(?:ay)?|(?:un)?acceptable)\b)",
+    re.IGNORECASE,
+)
+_IN_PART = r"(?:partly|partially|in\s+part)"
+_IN_FULL = r"(?:fully|wholly|entirely|completely|in\s+(?:whole|full|its\s+entirety))"
+# "Partly or fully" is all of it, and "partly because" gives a reason for all of it.
+_ALL_OF_IT = re.compile(
+    rf"\b(?:{_IN_PART}\s+or\s+{_IN_FULL}|{_IN_FULL}\s+or\s+{_IN_PART})\b"
+    rf"|\b(?:{_IN_PART}|mainly|mostly|largely|chiefly|primarily|probably)\s+(?=(?:because|due\s+to|since|owing\s+to)\b)",
+    re.IGNORECASE,
+)
+# "They are, as a rule, closed" is "they are as a rule closed".
+_SET_OFF = re.compile(
+    r"\b(is|are|was|were|be|will|would|do|does|not|can|may|must|should)\s*,\s*"
+    rf"({_AS_A_RULE}|{_SOME_OF_THE_TIME})\s*,(?=\s*\w)",
+    re.IGNORECASE,
+)
 # "AI pull requests are closed without review" says how they are closed. It is no rule about
 # a review that the contributor left out, unlike "rejected without human review".
 _CLOSED_WITHOUT = re.compile(
@@ -5816,6 +5979,9 @@ def _plain(text: str) -> str:
     text = _PLACE_IN_CODE.sub(_place_named, _URL.sub(" ", text))
     text = _NO_APOSTROPHE.sub(r"\1n't", text)
     text = _FAQ_LABEL.sub("", _SCARE_QUOTES.sub(r"\1", _PATH.sub(" ", text)))
+    text = _BY_AND_LARGE.sub("mostly", _NOW_AND_THEN.sub("occasionally", text))
+    text = _SET_OFF.sub(r"\1 \2", _CLOSED_BY_A_BOT.sub("", _ALL_OF_IT.sub("", text)))
+    text = _IN_GENERAL.sub(r"\1 generally", text)
     text = _CLOSED_WITHOUT.sub(lambda m: m["closed"] or m["we"].rstrip(), text)
     text = _TOOL_BY_NAME.sub(_tool_named, text)
     text = _CITATION.sub("", _NO_MATTER.sub(_regardless, text))
@@ -5906,6 +6072,54 @@ _AI_TAG_ON_WORK = re.compile(
     rf"|\b(?:titles?|subject\s+lines?|labels?|prefix(?:es)?)\b[^.;]{{0,60}}?{_AI_TAG}",
     re.IGNORECASE,
 )
+
+
+# Work made with AI or the use of AI. The bare word also names a part of a program.
+_AI_IN_USE = re.compile(
+    rf"{_AI}[- ](?:generated|written|assisted|authored|produced|created|made|tools?|tooling"
+    r"|assistants?|assistance|usage|use|coding|output|slop)\b"
+    rf"|\b(?:(?:use|usage|help)\s+of|using)\s+(?:any\s+|an?\s+)?{_AI}",
+    re.IGNORECASE,
+)
+_THE_WORD_AI = re.compile(r"A\.?I\.?s?", re.IGNORECASE)
+
+
+def _speaks_of_ai_work(sentences: list[Sentence]) -> bool:
+    """Whether a file called only "AI.md" is about contributions that are made with AI.
+
+    It is when it names an AI tool or work made with AI, and speaks of contributing.
+    """
+    texts = [_plain(sentence.text) for sentence in sentences]
+    return any(_CONTRIBUTING_TALK.search(text) for text in texts) and any(
+        not (_PRODUCT_TALK.search(text) or _IN_PRODUCT.search(text))
+        and (
+            _AI_IN_USE.search(text)
+            or any(not _THE_WORD_AI.fullmatch(term.group()) for term in _AI_RE.finditer(text))
+        )
+        for text in texts
+    )
+
+
+# A heading about playing a game. Below it "No AI" may be about the computer player.
+_GAME_HEADING = re.compile(
+    r"\b(?:game\s*(?:play|modes?|rules?|settings?|types?|options?|setup|balance)"
+    r"|match(?:es|making|\s+(?:settings?|rules?|types?|options?|setup))"
+    r"|skirmish\w*|multi-?player|single-?player|co-?op|pv[pe]|maps?|mapping|scenarios?|missions?"
+    r"|campaigns?|levels?|balanc(?:e|ing)|difficulty|opponents?|enem(?:y|ies)|factions?"
+    r"|units?(?!\s+test)|battles?|combat|tournaments?|ladders?|lobb(?:y|ies)|players?)\b",
+    re.IGNORECASE,
+)
+
+
+def _maybe_a_computer_player(plain: str, heading: str, lead: str) -> bool:
+    """True for a bare "No AI" or "AI: off" under a heading or a line about a game."""
+    here = f"{heading.rsplit(' > ', 1)[-1]} {lead}"
+    return (
+        bool(_GAME_HEADING.search(here))
+        and not (_AUTHORING.search(f"{heading} {lead}") or _AUTHORING.search(plain))
+        and not _CONTRIBUTING_TALK.search(plain)
+        and all(_THE_WORD_AI.fullmatch(term.group()) for term in _AI_RE.finditer(plain))
+    )
 
 
 def _in_context(plain: str, heading: str, dedicated: bool, kind: str) -> bool:
@@ -6268,10 +6482,11 @@ def match_file(
     sentence such as "Foo disallows AI-generated code" count when Foo is this
     project and not another one it mentions.
     """
-    dedicated = kind == KIND_AI_POLICY or is_dedicated_policy_path(path)
+    sentences = split_sentences(text)
+    by_name = kind == KIND_AI_POLICY or is_dedicated_policy_path(path)
+    dedicated = by_name and (not _BARE_NAME.search(path) or _speaks_of_ai_work(sentences))
     matches: list[PolicyMatch] = []
     leads: dict[str, list[tuple[str, str]]] = {}
-    sentences = split_sentences(text)
     # "# Contributing to Firefox" names the project too.
     title = next((s.text for s in sentences if s.is_heading), "")
     titled = [hit[1] or hit[2] for hit in _TITLE_NAME.finditer(title)]
@@ -6459,6 +6674,8 @@ def match_file(
         ):
             # Not a rule yet: shown, and the verdict is at most unclear.
             found = [(MENTION, "not-in-force") for _ in found[:1]]
+        if not dedicated and _maybe_a_computer_player(plain, sentence.heading, sentence.lead):
+            found = [(MENTION, "mentions-ai") for _ in found[:1]]
         about_file = (
             _AUDIENCE.search(plain)
             or _ABOUT_FILE.search(plain)
@@ -6585,7 +6802,10 @@ def match_file(
                 )
             )
             matched_in.append((title.heading, category))
-    if dedicated and not matches:
+    if by_name and not dedicated and all(match.category == MENTION for match in matches):
+        # What a game says about its computer players is no word about the use of AI.
+        matches = []
+    if (dedicated or (by_name and _AT_THE_TOP.search(path))) and not matches:
         # A file whose name says it is about AI use is about AI use, even when no
         # rule in it is recognised: its title is shown and the verdict is unclear.
         first = next((s for s in sentences if s.text.strip()), None)
@@ -6675,6 +6895,14 @@ _DISCOURAGED = re.compile(
 )
 
 
+# "We do not want to ban AI tools", "we have no plans to restrict AI use": no limit.
+_NO_RESTRICTION = re.compile(
+    r"(?:\b(?:not|never|no\s+(?:\w+\s+)?(?:plans?|wish|intention|desire|reason|need)|nobody|nothing"
+    rf"|no\s+longer|cannot)|n['’]t)\s+(?:\w+\s+){{0,3}}?{_RESTRICT}\b",
+    re.IGNORECASE,
+)
+
+
 def _unexplained(plain: str, kind: str) -> str:
     """The rule id of a sentence about AI use that no rule reads."""
     if kind == KIND_AGENTS or _NARROW_USE.search(plain) or _SIDE_USE.search(plain):
@@ -6687,7 +6915,7 @@ def _unexplained(plain: str, kind: str) -> str:
         return "mentions-ai"
     if _DISCOURAGED.search(plain):
         return "mentions-ai-discouraged"
-    if _SETS_LIMIT.search(plain):
+    if _SETS_LIMIT.search(_NO_RESTRICTION.sub(" ", plain)):
         return "mentions-ai-limit"
     return "mentions-ai-permission" if _PERMITS.search(plain) else "mentions-ai"
 

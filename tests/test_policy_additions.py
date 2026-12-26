@@ -103,7 +103,7 @@ LIMITS = [
     "subject to approval",
     "between releases",
     "at the discretion of the maintainers",
-    "most of the time",
+    "some of the time",
     "temporarily",
     "before the release",
     "outside of tests",
@@ -116,6 +116,90 @@ def test_an_addition_that_limits_a_rule_makes_the_verdict_unclear(addition):
     middle = addition not in ("as a last resort", "at the discretion of the maintainers")
     assert not wrong(everywhere(addition, BANS, BAN, middle=middle), (UNCLEAR,))
     assert not wrong(everywhere(addition, PERMITS, ALLOWED, middle=middle), (UNCLEAR,))
+
+
+# "As a rule" and "probably": the project still closes it, so the ban stands. A permission
+# with such a word may be refused, so there the reader has to decide.
+AS_A_RULE = [
+    "usually",
+    "typically",
+    "normally",
+    "probably",
+    "likely",
+    "mostly",
+    "ordinarily",
+    "almost always",
+    "most of the time",
+    "for the most part",
+    "more often than not",
+    "by and large",
+    "in most cases",
+    "in all likelihood",
+]
+IN_GENERAL = ["generally", "in general", "generally speaking", "as a rule", "as a general rule"]
+# "Some of the time" and "perhaps": nobody can tell what happens to one contribution.
+SOME_OF_THE_TIME = [
+    "sometimes",
+    "occasionally",
+    "often",
+    "frequently",
+    "rarely",
+    "possibly",
+    "perhaps",
+    "partly",
+    "at times",
+    "now and then",
+    "every so often",
+    "once in a while",
+    "some of the time",
+    "half the time",
+    "in part",
+    "to some extent",
+    "here and there",
+    "more or less",
+]
+
+
+@pytest.mark.parametrize("addition", AS_A_RULE)
+def test_a_ban_that_holds_as_a_rule_is_a_ban_wherever_the_word_stands(addition):
+    assert not wrong(everywhere(addition, BANS, BAN), (BAN,))
+    assert not wrong(everywhere(addition, PERMITS, ALLOWED), (UNCLEAR,))
+
+
+@pytest.mark.parametrize("addition", IN_GENERAL)
+def test_in_general_changes_neither_a_ban_nor_a_permission(addition):
+    assert not wrong(everywhere(addition, BANS, BAN), (BAN,))
+    assert not wrong(everywhere(addition, PERMITS, ALLOWED), (ALLOWED,))
+    assert verdict_of(f"AI tools are {addition} allowed.") == ALLOWED
+    assert verdict_of(f"AI-generated code is, {addition}, not accepted.") == BAN
+
+
+@pytest.mark.parametrize("addition", SOME_OF_THE_TIME)
+def test_a_rule_that_holds_only_some_of_the_time_decides_nothing(addition):
+    assert not wrong(everywhere(addition, BANS, BAN), (UNCLEAR,))
+    assert not wrong(everywhere(addition, PERMITS, ALLOWED), (UNCLEAR,))
+
+
+@pytest.mark.parametrize("word", ["typically", "usually", "generally", "normally", "probably"])
+def test_every_hedge_word_before_closed_is_read_alike(word):
+    for text in (
+        f"AI-generated pull requests will {word} be closed.",
+        f"AI-generated pull requests will *{word}* be closed without a review.",
+        f"AI-generated pull requests are {word} closed.",
+        f"AI-generated pull requests will, {word}, be closed.",
+        f"We {word} close AI-generated pull requests.",
+    ):
+        assert verdict_of(text) == BAN, text
+
+
+@pytest.mark.parametrize("word", ["sometimes", "often", "occasionally", "possibly", "rarely"])
+def test_a_weak_hedge_before_closed_decides_nothing(word):
+    for text in (
+        f"AI-generated pull requests will {word} be closed.",
+        f"AI-generated pull requests are {word} closed.",
+        f"We {word} close AI-generated pull requests.",
+    ):
+        assert verdict_of(text) == UNCLEAR, text
 
 
 @pytest.mark.parametrize(

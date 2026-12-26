@@ -127,3 +127,74 @@ pdm-project/pdm               125          85%     87%         14.5h     –    
 python-humanize/humanize      114          18%     25%         20.6d     –               –                   27%   none found                 not found  not found  held runs seen  anyone
 
 Pull requests opened 2026-07-15 to 2026-11-18, bots left out. n is the number of pull requests a timeline cell is based on. The first-response median covers the answered ones.
+
+$ mergeodds marshmallow-code/marshmallow --since 2026-07-15 --until 2026-12-04T12:45:00Z --offline --cache-dir tests/fixtures/cache
+mergeodds 0.1.0  marshmallow-code/marshmallow
+Pull requests opened 2026-07-15 to 2026-12-04 (142.5 days). GitHub data as of 2026-12-04 12:41 UTC.
+123 listed: 89 from outside contributors, 15 from members, owners and collaborators, 19 from bots
+(left out).
+
+                                        outside               inside
+  pull requests                         89                    15
+  distinct authors                      65                    3
+  merged                                3 (3%)                10 (67%)
+  closed without merge                  63 (71%)              1 (7%)
+  still open                            23 (26%)              4 (27%)
+  merged, of those decided              5%                    91%
+  median time to merge                  2.8d                  20.3h
+  authors with a merged pull request    3 of 65 (5%)          3 of 3 (100%)
+
+  from pull request timelines           outside (40 of 89)    inside (not read)
+  median time to first human response   28.4h (n=27)          –
+  no human response so far              13 of 40              –
+  closed with no human comment          12 of 40 (30%)        –
+    of these, closed                    4 by the author, 2 by a bot, 6 by someone else
+  40 of 89 outside pull requests were read, in a fixed random order (--sample). The timeline
+  numbers describe that sample.
+  Set GITHUB_TOKEN to read all of them.
+
+Gates
+  Who can open pull requests    anyone
+      repository field: pull_request_creation_policy: "all"
+      https://api.github.com/repos/marshmallow-code/marshmallow
+  Closed by a bot               2 of the 40 inspected outside PRs
+      comment by github-actions[bot] on pull request #3131: @… You do not have permission to
+      open a PR without being assigned to the referenced issue (no closing issue referenced).
+      https://github.com/marshmallow-code/marshmallow/pull/3131#issuecomment-7335178622
+      comment by github-actions[bot] on pull request #3127: @… You do not have permission to
+      open a PR without being assigned to the referenced issue (#2032).
+      https://github.com/marshmallow-code/marshmallow/pull/3127#issuecomment-7243678316
+  CI approval for outside PRs   11 workflow runs on 11 fork commits were held for maintainer
+                                approval. Outside PRs with such a run on their latest commit: 7 of
+                                89
+      workflow run awaiting approval: workflow "build" on commit 4c1a334, created 2026-11-29
+      https://github.com/marshmallow-code/marshmallow/actions/runs/46226569498
+      workflow run awaiting approval: workflow "build" on commit 4cfa5b2, created 2026-11-25
+      https://github.com/marshmallow-code/marshmallow/actions/runs/45567388593
+      workflow run awaiting approval: workflow "build" on commit 5813c8d, created 2026-11-13
+      https://github.com/marshmallow-code/marshmallow/actions/runs/43433731568
+      A run leaves this state when a maintainer approves it, so this counts runs that are
+      waiting now or were never approved.
+  DCO sign-off                  not found
+  CLA                           the project says it is not required
+      marshmallow-code/.github: CONTRIBUTING.md line 11: We do not require a CLA.
+      https://github.com/marshmallow-code/.github/blob/HEAD/CONTRIBUTING.md?plain=1#L11
+  Rules on branch dev           5 required status checks
+      branch rules: 5 required status checks
+      https://github.com/marshmallow-code/marshmallow/rules
+  AI contribution policy        allowed with human review
+      marshmallow-code/.github: AI_POLICY.md line 8: You are responsible for every line you
+      submit, and you must be able to explain the change during review.
+      https://github.com/marshmallow-code/.github/blob/HEAD/AI_POLICY.md?plain=1#L8-L9
+      marshmallow-code/.github: AI_POLICY.md line 8: You may use LLM tools while you work on a
+      change.
+      https://github.com/marshmallow-code/.github/blob/HEAD/AI_POLICY.md?plain=1#L8
+      marshmallow-code/.github: AI_POLICY.md line 13: Do not post LLM-generated review
+      comments.
+      https://github.com/marshmallow-code/.github/blob/HEAD/AI_POLICY.md?plain=1#L13
+      and 1 more matched line in --json
+      read: marshmallow-code/.github: CONTRIBUTING.md, marshmallow-code/.github: AI_POLICY.md
+
+0 API requests and 0 file downloads, 55 answers from the cache, no token.
+These numbers describe the past and say nothing certain about your pull request. Small counts move a
+lot. Read the linked sources before you rely on a gate.

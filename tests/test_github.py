@@ -8,6 +8,7 @@ import json
 import threading
 import urllib.request
 from datetime import timedelta, timezone
+from itertools import islice
 from pathlib import Path
 
 import pytest
@@ -422,6 +423,30 @@ def test_paginate_stops_at_max_pages_and_resumes_from_the_cache(gh, transport):
     assert len(transport.calls) == 1
     assert [p.data for p in gh.paginate("/repos/octo/demo/pulls")] == [[1], [2]]
     assert len(transport.calls) == 2
+
+
+def test_paginate_does_not_follow_a_link_to_a_page_it_has_read(gh, transport):
+    # That page comes from the cache each time, so the list would never end.
+    page2 = f"{API_URL}/repositories/7/pulls?page=2"
+    page3 = f"{API_URL}/repositories/7/pulls?page=3"
+    transport.api("/repos/octo/demo/pulls", [1], headers={"link": f'<{page2}>; rel="next"'})
+    transport.add(page2, [2], headers={"link": f'<{page3}>; rel="next"'})
+    transport.add(page3, [3], headers={"link": f'<{page2}>; rel="next"'})
+    read = []
+    with pytest.raises(UnexpectedAnswer) as caught:
+        for page in islice(gh.paginate("/repos/octo/demo/pulls"), 10):
+            read.append(page.data)
+    assert read == [[1], [2], [3]]
+    assert "page 3 of the list" in str(caught.value) and page2 in str(caught.value)
+    assert len(transport.calls) == 3
+
+
+def test_paginate_does_not_follow_a_page_that_names_itself(gh, transport):
+    url = f"{REPO}/pulls"
+    transport.api("/repos/octo/demo/pulls", [1], headers={"link": f'<{url}>; rel="next"'})
+    with pytest.raises(UnexpectedAnswer, match="page 1 of the list"):
+        list(islice(gh.paginate("/repos/octo/demo/pulls"), 10))
+    assert len(transport.calls) == 1
 
 
 # --------------------------------------------------------------- rate limits

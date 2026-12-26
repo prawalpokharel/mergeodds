@@ -20,7 +20,8 @@ Nothing here is needed to use mergeodds. Run it after a change to
    * the "sealed" half is only ever counted. Once its files or its
      disagreements have been read it is no longer a test, so this script never
      prints them. ``--skip-sealed`` leaves it out, so that it is not counted
-     after every draft of a rule change.
+     after every draft of a rule change. Six of its repositories were read
+     after all (``READ_AFTER_ALL``), so it is also scored without them.
 
    Each label is scored on its own: banned against ban, allowed_with_disclosure
    against disclosure required, not_stated against none found, and allowed
@@ -223,6 +224,21 @@ def check_curated(downloads: Downloads, rows: list[dict[str, str]], show: bool) 
 # ------------------------------------------------------------ ai-policy-map
 
 
+# Repositories of the sealed half whose files were read after all. Reviews reported misread
+# sentences in neovim, zed, curl and scikit-learn, and bevy and godot are in a set of games
+# that was used to check the word "AI". Rules were changed for some of them.
+READ_AFTER_ALL = frozenset(
+    {
+        "bevyengine/bevy",
+        "curl/curl",
+        "godotengine/godot",
+        "neovim/neovim",
+        "scikit-learn/scikit-learn",
+        "zed-industries/zed",
+    }
+)
+
+
 def half(repo: str) -> str:
     digest = hashlib.sha256(("split:" + repo.lower()).encode()).hexdigest()
     return "look" if int(digest, 16) % 2 == 0 else "sealed"
@@ -260,18 +276,30 @@ def check_half(
     downloads: Downloads, rows: list[dict[str, Any]], as_mergeodds: bool, label: str, show: bool
 ) -> None:
     table: Counter[tuple[str, str]] = Counter()
+    # The same without the repositories that were read although their half is sealed.
+    unread: Counter[tuple[str, str]] = Counter()
     wrong = []
     for row in rows:
         files = files_for(downloads, row, as_mergeodds)
         result = policy.classify(files, names=tuple(row["repo"].split("/")))
         theirs = row["ai_policy"]["value"]
         table[(theirs, result.verdict)] += 1
+        if row["repo"].lower() not in READ_AFTER_ALL:
+            unread[(theirs, result.verdict)] += 1
         if result.verdict not in _COUNTERPART.get(theirs, ()):
             wrong.append((row, result))
     print(f"  {label}: {sum(table.values())} repositories")
     print_table(table, "theirs", "mergeodds")
     print("  by label:")
     print_labels(table, _COUNTERPART)
+    if unread != table:
+        left_out = sum(table.values()) - sum(unread.values())
+        print(
+            f"  {label}, without the {left_out} that were read: {sum(unread.values())} repositories"
+        )
+        print_table(unread, "theirs", "mergeodds")
+        print("  by label:")
+        print_labels(unread, _COUNTERPART)
     if show:
         for row, result in wrong:
             print(f"\n  {row['repo']}: theirs {row['ai_policy']['value']}, ours {result.verdict}")

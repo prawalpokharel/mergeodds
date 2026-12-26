@@ -9,6 +9,7 @@ import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 from importlib import metadata
+from pathlib import Path
 
 import pytest
 
@@ -217,6 +218,20 @@ def test_the_report_from_the_recorded_responses(capsys, recorded):
     assert captured.out == render_text(recorded[1], 100)
     assert captured.err == ""
     assert "  merged                                3 (3%)                10 (67%)" in captured.out
+
+
+def test_the_recorded_report_of_the_readme_prints_from_a_checkout(capsys, monkeypatch):
+    root = Path(__file__).parents[1]
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    (command,) = [line for line in readme.splitlines() if "--cache-dir tests/fixtures" in line]
+    monkeypatch.chdir(root)
+    assert main(command.split()[1:]) == EXIT_OK
+    printed = capsys.readouterr().out
+    shown = readme.split(f"{command}\n```\n\n```text\n")[1].split("```")[0]
+    # The first line has the version.
+    assert shown.splitlines()[1:] == printed.splitlines()[1:4]
+    records = (root / "docs/records").glob("reprint-*.txt")
+    assert any(printed.split("\n", 1)[1] in record.read_text("utf-8") for record in records)
 
 
 def test_json_output(capsys, recorded):
@@ -651,6 +666,25 @@ def test_a_200_answer_that_is_not_json_ends_the_run_with_a_message(capsys, fake_
     transport.add(f"{API_URL}/repos/octo/demo", "<html>maintenance</html>")
     assert main(["octo/demo", *WINDOW]) == cli.EXIT_ERROR
     assert "the body is not JSON" in capsys.readouterr().err
+
+
+def test_a_list_that_names_a_page_twice_ends_the_run_with_a_message(
+    capsys, fake_network, transport
+):
+    # That page comes from the cache each time, so the run would never end.
+    demo = small_repo(transport)
+    again = f"{API_URL}/repositories/7/pulls?page=2"
+    pull = api_pull(3, "newcomer", "NONE", created="2026-05-02T10:00:00Z")
+    first = demo.pulls([pull], headers={"link": f'<{again}>; rel="next"'})
+    transport.replies[first] = transport.replies[first][-1:]
+    transport.add(again, [pull], headers={"link": f'<{again}>; rel="next"'})
+    assert main(["octo/demo", *WINDOW]) == EXIT_ERROR
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err.startswith("mergeodds: octo/demo: page 2 of the list at ")
+    assert captured.err.endswith(f"that was already read: {again}\n")
+    assert captured.err.count("\n") == 1
+    assert transport.urls.count(again) == 1
 
 
 def busy_repo(transport) -> None:

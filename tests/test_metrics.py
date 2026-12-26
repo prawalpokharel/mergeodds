@@ -309,6 +309,25 @@ def test_a_reopen_takes_a_close_back_only_within_ten_minutes(minutes, is_respons
     assert (detail.first_response_kind == "close") is is_response
 
 
+@pytest.mark.parametrize(
+    ("who", "is_response"),
+    [
+        ("newcomer", True),
+        ("Newcomer", True),
+        ("maintainer", False),
+        ("another-maintainer", False),
+        ("some-ci[bot]", True),
+        (None, True),
+    ],
+)
+def test_only_a_maintainer_takes_a_close_back(who, is_response):
+    # The author who reopens the pull request has seen the close.
+    events = [event("closed", 5, "maintainer"), event("reopened", 5.1, who)]
+    detail = detail_from_timeline(pull(), events)
+    assert (detail.first_response_kind == "close") is is_response
+    assert (detail.first_response_by == "maintainer") is is_response
+
+
 def test_a_close_stays_the_first_response_when_the_reopen_comes_days_later():
     # The author saw the close, answered it, and a maintainer reopened two days later.
     events = [

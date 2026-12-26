@@ -104,6 +104,14 @@ _URL = re.compile(r"https?://\S+|\bwww\.\S+", re.IGNORECASE)
 _LICENSE_HEADER = re.compile(
     r"(?:\b(?:under\s+)?one\s+)?\bor\s+more\s+contributor\s+license\s+agreements\b", re.IGNORECASE
 )
+# "Those who have been assigned copyright", "the one to whom the author transferred the
+# copyright": who owns it, and not what a contributor signs.
+_OWNERS = re.compile(
+    r"\b(?:been|being|be|is|are|was|were|gets?|got)\s+(?:\w+ly\s+)?(?:assigned|transferred)\s+(?:the\s+)?"
+    r"copyrights?\b"
+    r"|\bwhom\s+(?:[\w'’]+\s+){1,5}?(?:assigned|transferred)\s+(?:(?:the|their|its)\s+)?copyrights?\b",
+    re.IGNORECASE,
+)
 # "a Contributor License Agreement (CLA)" is one name.
 _GLOSS = re.compile(
     rf"({_ANY_TERM})\s*\(\s*(?:(?:the|an?|or|aka|i\.e\.,?)\s+)?{_ANY_TERM}\s*\)", re.IGNORECASE
@@ -951,6 +959,9 @@ _ONLY_WITH_IT = re.compile(
 )
 # "..., everything else needs one", "..., but code changes do."
 _ALL_ELSE = re.compile(
+    # not "please say what the change does"
+    r"(?<!what )(?<!what the )(?<!what your )(?<!what this )"
+    r"(?<!how )(?<!how the )(?<!how your )(?<!how this )"
     rf"\b(?:else|others?|{_CHANGES}|code|features?|work)\s+(?:do|does|must|is|are"
     r"|needs?\s+(?:one|it|to)|requires?\s+(?:one|it))\s*\W*$",
     re.IGNORECASE,
@@ -1149,6 +1160,21 @@ _DEFINES = re.compile(
 )
 # "Squashing is optional. The sign-off is not."
 _ELLIPTIC = re.compile(r"\b(?:is|are)\s*(?:not|n['’]t)\W*$", re.IGNORECASE)
+# After "typo fixes don't need one": "but anything larger does", "but you do for new features".
+_BUT_IT_DOES = re.compile(
+    rf"^\W*{_AND}(?:while\s+|whereas\s+|though\s+|although\s+)?"
+    r"(?:than\s+that\s+|(?!(?:what|whatever|how|why|who|which|that|if|when|not|no|nobody|nothing|neither)\b)"
+    r"[\w'’-]+\s+){1,7}?"
+    r"(?:do|does|will|must)\W*$"
+    rf"|^\W*{_AND}(?:you\s+do|(?:it\s+)?is)\s+(?:for|with)\s+(?!.*\bto\s+\w)",
+    re.IGNORECASE,
+)
+# After "typo fixes don't need one", "but bigger ones do" is about changes and not projects.
+_BIGGER_ONES = re.compile(
+    rf"^\W*{_AND}(?:all\s+|any\s+|the\s+)?(?:\w+(?:er|or)|other|new|more\s+\w+)\s+ones\s+(?:do|does|will|must)\W*$",
+    re.IGNORECASE,
+)
+_NEEDS_NONE = re.compile(r"\b(?:not|no|never|cannot)\b|n['’]t\b", re.IGNORECASE)
 _ANY_POINTER = re.compile(_THIS, re.IGNORECASE)
 _IN_CONDITION = re.compile(r"\b(?:if|whether)\b[^,]{0,200}$", re.IGNORECASE)
 # "If your employer requires a CLA, tell us." A condition asks for nothing.
@@ -1257,7 +1283,7 @@ _DASH_S = re.compile(r"(?<![\w-])-s(?![\w-])")
 
 def plain(text: str) -> str:
     """The sentence without addresses, whose words say nothing about the project."""
-    text = _LICENSE_HEADER.sub(" ", _URL.sub(" ", text))
+    text = _OWNERS.sub(" ", _LICENSE_HEADER.sub(" ", _URL.sub(" ", text)))
     # "A plain git commit will do, you can leave out the -s."
     return _DASH_S.sub("--signoff", text) if _GIT_COMMIT.search(text) else text
 
@@ -1395,6 +1421,8 @@ def read(
     # not required", "it" is the test.
     known = not named
     result, exempt = NAMED, False
+    # True after "typo fixes don't need one", and not after "typo fixes are exempt".
+    exempt_by_no = False
     # What others do: None when nothing was said, True when they dropped it.
     others: bool | None = None
     if before and _about_others(before, names):
@@ -1421,13 +1449,17 @@ def read(
             if differs:
                 # "Others ask for one. We do not.", "Others dropped theirs. We have not."
                 reading = REQUIRED if others == bool(differs["no"]) else DENIED
-            elif _about_others(clause, names) or (lead and _OTHERS_DO.search(lead)):
+            elif not (exempt_by_no and _BIGGER_ONES.match(clause)) and (
+                _about_others(clause, names) or (lead and _OTHERS_DO.search(lead))
+            ):
                 others = _THEY_DROPPED.search(clause) is not None
                 continue
             else:
                 reading = _clause_reading(clause, lead, term, fate)
-                if exempt and reading == "" and _ELLIPTIC.search(clause):
+                if exempt and not exempt_by_no and reading == "" and _ELLIPTIC.search(clause):
                     # "Commits by the bot are exempt; commits by people are not."
+                    reading = REQUIRED
+                elif exempt_by_no and reading == "" and _BUT_IT_DOES.search(clause):
                     reading = REQUIRED
             if (
                 checkbox
@@ -1439,6 +1471,9 @@ def read(
                 # "- [ ] Documentation only (no CLA needed)", and not "Signed off (optional)"
                 reading = _EXEMPT
             exempt = exempt or reading == _EXEMPT
+            exempt_by_no = exempt_by_no or (
+                reading == _EXEMPT and _NEEDS_NONE.search(clause) is not None
+            )
             if reading in (DENIED, REQUIRED) or (reading == IN_USE and result == NAMED):
                 result = reading
         if not named and others is None and not _ANY_POINTER.search(together):
@@ -1621,7 +1656,11 @@ def lines_about(text: str, term: Term, kind: str, names: tuple[str, ...] = ()) -
             table = ""
         elif not sentence.says:
             table = sentence.text if named else ""
-        if named and not opens and _ELLIPTIC.search(said):
+        if not opens and (
+            (named and _ELLIPTIC.search(said))
+            # "Small fixes need no CLA. Everything else does."
+            or (term.named_in(before) and (_BUT_IT_DOES.search(said) or _ELLIPTIC.search(said)))
+        ):
             said = f"{before.rstrip(' .')}; {said}"
         previous = sentence
         question = said.rstrip(" \"'”’)").endswith("?")
