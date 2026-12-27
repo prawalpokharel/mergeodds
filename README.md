@@ -349,8 +349,8 @@ was read.
   line below it says who closed them.
 - *Not known.* At most 500 events of a timeline are read. When it goes on and no person had
   answered up to there, the pull request is not counted as unanswered. The row says "2 of 39, 1 not
-  known", a line below it says how many timelines were cut, and `cut_timelines` in the JSON holds
-  that number. The median covers the known answers.
+  known", the heading of its column says "outside (all 40, 1 cut)", and a line below explains it.
+  `cut_timelines` in the JSON holds the number. The median covers the known answers.
 
 **Gates.**
 
@@ -381,7 +381,9 @@ AI tools or AI-made work and speaks of contributions. Otherwise only its sentenc
 count. In the root or `.github/` such a file gives "unclear" when no rule is found in it.
 
 Upper and lower case count as the same in these names. At most 16 files are read, those nearest
-the root first, and none above 400 KB. The report says when a file was left out.
+the root first, and none above 400 KB. The report says when a file was left out. When that file is
+an AI policy by its name, "none found" and "allowed" become "unclear". A ban, a disclosure rule or a
+review rule in another file still counts.
 
 From the owner's `.github` repository the tool tries these paths and no others: the first of
 `CONTRIBUTING.md`, `.github/CONTRIBUTING.md` and `docs/CONTRIBUTING.md` that exists, the first of
@@ -456,7 +458,10 @@ about work made with them. Any other sentence that talks about AI is shown and d
   tool or model, how, which parts it wrote, the prompts, or a note or label that names AI ("Put
   [AI] at the start of the title of your pull request"). "Contributors who use Copilot must mention
   the issue they fix" is shown only. "Say so" or "mention it" counts when it stands for the AI use,
-  and not in "If a test is flaky, mention it".
+  and not in "If a test is flaky, mention it". What the project says it does not require, ask for or
+  expect is set aside first. "You must disclose AI use, and we do not require a special label" still
+  asks for disclosure, and so does "We do not ask how you used AI, only that you say so". "We do not
+  ban AI tools or require you to disclose them" makes the disclosure optional.
 - *A review rule* counts only when the contributor has to read, check, test, understand or answer
   for the work itself. "If you use AI tools, go through the checklist" and "you are responsible for
   the API costs" are shown only.
@@ -513,10 +518,11 @@ hidden. No verdict is inferred from silence.
   rule on a website and settings that the public API hides are missed.
 - **The rules for sentences are literal and English only.** They match words and do not understand
   them, so an unusual wording can be missed or misread. [The check below](#how-the-rules-were-checked)
-  says how often. A rule has to name an AI tool, use a term such as "AI", "LLM" or "Copilot", or
-  stand in a file or section about AI. Elsewhere a sentence that only implies AI ("all code must
-  be written by a human") gives "unclear" at most. "Automated pull requests are not accepted" gives
-  "unclear" everywhere, because automation is not only AI.
+  says how often, and [a table](#known-misreadings) lists sentences that are misread. A rule has to
+  name an AI tool, use a term such as "AI", "LLM" or "Copilot", or stand in a file or section about
+  AI. Elsewhere a sentence that only implies AI ("all code must be written by a human") gives
+  "unclear" at most. "Automated pull requests are not accepted" gives "unclear" everywhere, because
+  automation is not only AI.
 - **Other places are not read:** `README`, the code of conduct, issue templates, wikis and websites.
   When the verdict is "none found" or "unclear" and a file that was read links to a contributing or
   policy page outside the repository, the report names up to three such links as not read and
@@ -533,6 +539,32 @@ hidden. No verdict is inferred from silence.
 - **A verdict is what the text says.** It does not show what maintainers do, and "none found" is
   not permission.
 - **Only github.com.** GitHub Enterprise hosts are not supported.
+
+### Known misreadings
+
+These sentences came up while the rules were checked and are still misread. In most of them two
+statements stand close together. A test holds each row.
+
+| sentence | verdict | right would be |
+|---|---|---|
+| In most cases, maintainers will close AI-generated pull requests without a review. | allowed with human review | ban |
+| You may use AI. You must disclose it, and you must not use it for security reports, which we close without reply. | allowed | disclosure required |
+| Disclose AI use. Do not use AI tools to write security reports; we close them without a reply. | unclear | disclosure required |
+| You must disclose AI use, and you do not have to name the tool. | allowed | disclosure required |
+| You do not need to ask first, just disclose AI use in the pull request. | allowed | disclosure required |
+| AI use must be disclosed, and this does not need to be long. | allowed | disclosure required |
+| You must disclose AI use, and tests are encouraged. | allowed | disclosure required |
+| We ask for nothing but disclosure of AI use. | allowed | disclosure required |
+| We don't care which assistant you used, but we do care that you tell us you used one. | allowed | disclosure required |
+| Document AI use in the pull request. | unclear | disclosure required |
+| AI tools are allowed. It is nice to mention it. | disclosure required | allowed |
+| AI tools are allowed and we will never ask you to disclose them. | disclosure required | allowed |
+| Nothing in these guidelines obliges you to disclose that you worked with a coding assistant. | disclosure required | allowed |
+| Please note that AI tools are allowed. | disclosure required | allowed |
+| GitHub Copilot is allowed. | none found | allowed |
+| We do not require you to disclose AI use, just tick the box if you tested it. | disclosure required | allowed |
+
+Version 0.1.1 gives the same verdicts, except for the last one, which it reads as allowed.
 
 ## How the rules were checked
 
@@ -569,12 +601,15 @@ in the table, 11 and 13 are repositories where mergeodds answered "unclear". The
 less often than the half the rules were revised on, so expect more misses on repositories the rules
 have not seen.
 
-All 100 were counted seven times, each time on finished rules. The first four counts sorted
+All 100 were counted eight times, each time on finished rules. The first four counts sorted
 the labels into four coarse classes (ban, allowed under conditions, no verdict, nothing stated) and
 gave 58, then 70 three times. Sorted the same way, the fifth and the sixth count, with the rules of
-0.1.0 and 0.1.1, give 75 of 100. The seventh, with those of 0.1.2, gives 74: one repository labelled
-`allowed_with_disclosure` went from "disclosure required" to "unclear". Its files were not opened to
-see why. The outputs of the fourth, the sixth and the seventh count are in
+0.1.0 and 0.1.1, give 75 of 100. The seventh, with a first form of the 0.1.2 rules, gives 74: one
+repository labelled `allowed_with_disclosure` went from "disclosure required" to "unclear". Its
+files were not opened to see why. The way a disclosure rule is read beside "we do not require" was
+then changed for sentences that another check had written. That change was finished before the
+eighth count, which gives the same output as the seventh. The outputs of the fourth, the sixth and
+the eighth count are in
 [docs/records](https://github.com/prawalpokharel/mergeodds/blob/main/docs/records/README.md), and the earlier numbers come from
 notes made at the time. The labels are not ground truth, so these figures show agreement between two
 readers and not accuracy.
@@ -676,6 +711,10 @@ mergeodds is on [PyPI](https://pypi.org/project/mergeodds/).
   permits has to be AI use, and a later clause that forbids or limits it wins.
 - "We mostly close AI-generated pull requests" is a ban, as with "usually".
 - "There is no need to avoid AI tools" was read as a ban and is a permission.
+- What a project does not ask for is set aside before a disclosure rule is read. 0.1.1 read "We do
+  not ban AI tools or require you to disclose them" as a disclosure rule, and "You must disclose AI
+  use, and we do not require a special label" as none.
+- An AI policy file above the size limit gives "unclear" and not "none found".
 - A file title such as "Copilot Policy" or "Guidelines for AI-assisted contributions" and a
   repository name such as `langchain-ai/langchain` no longer hide a rule about Copilot or AI.
 - "Copyright must be assigned to the foundation" shows a CLA, like "You must assign copyright".

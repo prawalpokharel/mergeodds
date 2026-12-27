@@ -549,7 +549,7 @@ def test_an_answer_after_the_part_that_is_read_is_not_reported_as_silence(
 
     assert main(["octo/demo", *WINDOW]) == EXIT_OK
     lines = [" ".join(line.split()) for line in capsys.readouterr().out.splitlines()]
-    assert "from pull request timelines outside (1 of 1) inside (not read)" in lines
+    assert "from pull request timelines outside (all 1, 1 cut) inside (not read)" in lines
     assert "no human response so far not known –" in lines
     assert "closed with no human comment not known –" in lines
     text = " ".join(lines)
@@ -579,6 +579,34 @@ def test_an_answer_after_the_part_that_is_read_is_not_reported_as_silence(
     assert main(["compare", "octo/demo", *WINDOW, "--markdown"]) == EXIT_OK
     row = capsys.readouterr().out.splitlines()[2].split(" | ")
     assert (row[5], row[6]) == ("not known", "not known")
+
+
+def test_an_ai_policy_above_the_size_limit_is_not_reported_as_none_found(
+    capsys, fake_network, transport
+):
+    demo = small_repo(transport)
+    demo.repo()
+    transport.replies = {u: r for u, r in transport.replies.items() if "/git/trees/" not in u}
+    demo.tree(["AI_POLICY.md"], sizes={"AI_POLICY.md": 400_001})
+    demo.file("AI_POLICY.md", "Do not use AI tools.")
+
+    assert main(["octo/demo", *WINDOW]) == EXIT_OK
+    text = " ".join(capsys.readouterr().out.split())
+    assert "AI contribution policy unclear, AI_POLICY.md was not read" in text
+    assert "Some of the files were not read (AI_POLICY.md is above 400 KB)." in text
+    assert "none found" not in text
+    assert transport.count(f"/octo/demo/{demo.sha}/AI_POLICY.md") == 0
+
+    assert main(["octo/demo", *WINDOW, "--json"]) == EXIT_OK
+    gate = json.loads(capsys.readouterr().out)["gates"]["ai_policy"]
+    assert (gate["status"], gate["evidence"]) == ("unclear", [])
+    assert gate["extra"]["files_left_out"] == ["AI_POLICY.md"]
+    assert gate["extra"]["reason"] == (
+        "AI_POLICY.md may be an AI policy by its name, and it was not read"
+    )
+
+    assert main(["compare", "octo/demo", *WINDOW, "--markdown"]) == EXIT_OK
+    assert " | unclear | " in capsys.readouterr().out.splitlines()[2]
 
 
 def test_progress_is_silent_when_stderr_is_not_a_terminal(capsys, fake_network, transport):

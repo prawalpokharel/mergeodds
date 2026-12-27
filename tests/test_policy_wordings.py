@@ -26,6 +26,7 @@ from mergeodds.policy import (
 )
 
 WORDINGS = Path(__file__).parent / "fixtures" / "wordings.txt"
+README = Path(__file__).parents[1] / "README.md"
 FILES = {
     "guide": ("CONTRIBUTING.md", KIND_CONTRIBUTING),
     "template": (".github/PULL_REQUEST_TEMPLATE.md", KIND_PR_TEMPLATE),
@@ -110,3 +111,32 @@ def test_the_file_and_the_heading_do_not_turn_a_sentence_into_another_rule(wordi
     assert len(read - {UNCLEAR, NONE_FOUND}) <= 1
     if wording.verdict in (UNCLEAR, NONE_FOUND):
         assert read <= {UNCLEAR, NONE_FOUND}
+
+
+@pytest.mark.parametrize(
+    "wording",
+    [
+        wording
+        for wording in ALL
+        if wording.section == "A disclosure rule beside something that is not asked for"
+        or wording.text == "We neither ban AI tools nor require disclosure."
+    ],
+    ids=line_of,
+)
+def test_what_is_not_asked_for_is_read_the_same_in_a_contributing_guide(wording):
+    text = f"# Contributing\n\nRun the tests before you push.\n\n## AI\n\n{wording.text}"
+    assert verdict_of(wording.file, text) == wording.verdict
+
+
+def known_misreadings() -> list[list[str]]:
+    table = README.read_text(encoding="utf-8").split("| sentence | verdict | right would be |\n")[1]
+    rows = table.split("\n\n")[0].splitlines()[1:]
+    return [[cell.strip() for cell in row.strip("|").split("|")] for row in rows]
+
+
+@pytest.mark.parametrize("sentence, verdict, right", known_misreadings())
+def test_the_misreadings_in_the_readme_are_still_there(sentence, verdict, right):
+    # When a rule is fixed, take the row out of the README.
+    assert verdict != right
+    path, kind = FILES["guide"]
+    assert classify([(path, sentence, kind)]).label.split(",")[0] == verdict

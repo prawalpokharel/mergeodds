@@ -14,7 +14,8 @@ Unedited outputs that back numbers in the main README.
   The report of `marshmallow-code/marshmallow` therefore says that some of the files were not read,
   while the outputs here are unchanged. Neither name existed there on 2026-12-18 (UTC).
 - [rule-check-2026-12-26.txt](rule-check-2026-12-26.txt): the output of
-  `python tools/check_policy_rules.py --offline` with the rules of 0.1.2.
+  `python tools/check_policy_rules.py --offline` with the rules of 0.1.2, the eighth count. The
+  seventh, on the same day with a first form of these rules, gave the same output line for line.
 - [rule-check-2026-12-25.txt](rule-check-2026-12-25.txt): the same with the rules of 0.1.1. Those of
   0.1.0 gave the same numbers on 2026-12-17. In the sealed half one more repository agreed than with
   0.1.2.

@@ -19,6 +19,7 @@ from .collect import (
     KIND_WORKFLOW,
     RepoData,
     SourceFile,
+    classify_path,
 )
 from .github import parse_time
 from .metrics import OUTSIDE, Detail, group_of
@@ -570,9 +571,15 @@ def ai_policy_gate(data: RepoData) -> Gate:
     by_name = {_display_path(f, data.owner): f for f in sources}
     files = [(name, f.text, f.kind) for name, f in by_name.items()]
     result = policy.classify(files, names=(data.owner, data.name))
-    gate = Gate("ai_policy", "AI contribution policy", result.verdict, result.label)
+    verdict, label, reason = result.verdict, result.label, result.reason
+    unread = _unread_ai_policy(data)
+    if unread and verdict in (policy.NONE_FOUND, policy.ALLOWED):
+        # Both say that no rule or condition is there, and this file may hold one.
+        verdict, label = policy.UNCLEAR, f"unclear, {unread} was not read"
+        reason = f"{unread} may be an AI policy by its name, and it was not read"
+    gate = Gate("ai_policy", "AI contribution policy", verdict, label)
     gate.checked = list(by_name)
-    gate.extra = {"reason": result.reason, "matches": len(result.matches)}
+    gate.extra = {"reason": reason, "matches": len(result.matches)}
     for match in result.matches:
         source = by_name[match.path]
         gate.evidence.append(
@@ -597,9 +604,9 @@ def ai_policy_gate(data: RepoData) -> Gate:
         gate.extra["files_left_out"] = list(data.left_out)
     if (data.tree or {}).get("truncated"):
         notes.append(_LIST_CUT_BY_GITHUB)
-    if result.verdict == policy.NONE_FOUND and sources:
+    if verdict == policy.NONE_FOUND and sources:
         notes.append("A policy on a website, a wiki or in another repository is not read.")
-    if result.verdict in (policy.NONE_FOUND, policy.UNCLEAR):
+    if verdict in (policy.NONE_FOUND, policy.UNCLEAR):
         links = _unread_policy_links(data, sources)
         if links:
             gate.extra["linked_not_read"] = links
@@ -609,6 +616,14 @@ def ai_policy_gate(data: RepoData) -> Gate:
             notes.append(f"Linked from these files and not read: {named}.")
     gate.note = " ".join(notes) or None
     return gate
+
+
+def _unread_ai_policy(data: RepoData) -> str | None:
+    """A file of the repository that is an AI policy by its name and was not read."""
+    read = {f.path for f in data.files if f.scope == "repo"}
+    listed = [c["path"] for c in (data.tree or {}).get("candidates") or []]
+    policies = [path for path in listed if classify_path(path) == policy.KIND_AI_POLICY]
+    return next((path for path in policies if path not in read), None)
 
 
 _LINK = re.compile(r"https?://[^\s<>()\[\]\"'`]+", re.IGNORECASE)

@@ -393,6 +393,7 @@ def with_cut_timelines(recorded, response: int, comment: int, cut: int):
 def test_a_cut_timeline_is_counted_and_never_called_silent(recorded):
     text = render_text(with_cut_timelines(recorded, response=2, comment=1, cut=2), 100)
     lines = text.splitlines()
+    assert "outside (40 of 89, 2 cut)" in text
     unanswered = recorded[1]["groups"]["outside"]["no_response"]
     row = next(line for line in lines if "no human response so far" in line)
     assert f"{unanswered - 2} of 38, 2 not known" in row
@@ -409,6 +410,15 @@ def test_a_cut_timeline_is_counted_and_never_called_silent(recorded):
 def test_nothing_is_said_about_cut_timelines_when_there_is_none(recorded):
     text = render_text(recorded[1])
     assert "not known" not in text and "cut after" not in text
+
+
+def test_the_heading_says_how_many_of_all_timelines_were_cut(recorded):
+    whole = {"inspected": 7, "of": 7, "cap": None, "no_timeline": 0}
+    cut = {**whole, "cut_timelines": 2, "complete": False, "stopped_by": "timeline_cap"}
+    text = render_text(report_with(recorded, sampling__outside=cut))
+    assert "from pull request timelines           outside (all 7, 2 cut)" in text
+    full = {**whole, "cut_timelines": 0, "complete": True, "stopped_by": None}
+    assert "outside (all 7) " in render_text(report_with(recorded, sampling__outside=full))
 
 
 def test_a_cut_timeline_of_a_member_is_counted_too(recorded):

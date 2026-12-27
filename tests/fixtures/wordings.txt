@@ -470,6 +470,91 @@ review | guide | We do not ban AI tools, we only ask that you review the output.
 unclear | guide | We like AI tools. Your patch must be small or we reject it.
 unclear | guide | We do not discourage AI tools, but your patch must be small or we reject it.
 
+## A disclosure rule beside something that is not asked for
+# "Don't ... or expect" is said to the contributor, and the disclosure is asked for.
+disclosure | guide | AI tools are allowed. Don't hide AI use or expect reviewers to guess: disclose it in the pull request.
+disclosure | guide | If you used AI, don't keep it to yourself or expect us to find out: tell us in the pull request description.
+disclosure | guide | Don't paste raw AI output or ask an AI to answer review comments for you, and always disclose AI use in the pull request.
+disclosure | guide | AI tools are welcome, but don't hide them or expect reviewers to guess which parts they wrote: you must disclose AI use.
+disclosure | guide | Please disclose any AI use, and don't wait for us to ask or expect reviewers to notice.
+disclosure | guide | Never hide AI use, nor expect us to find it ourselves: disclose it in the pull request.
+disclosure | guide | AI tools may be used. Don't forget to disclose them or expect a reminder: state the tool in your PR.
+disclosure | guide | You must disclose AI use in the PR description, and don't make reviewers guess or ask you about it.
+disclosure | guide | If you use an LLM, say so in the pull request and don't leave reviewers to find out or ask.
+disclosure | guide | We don't police your editor or ask which tools you use, but if an AI tool wrote part of the change you must say so in the PR.
+disclosure | guide | Please don't hide AI use or expect us to work it out from the diff. State it in the PR description.
+disclosure | guide | Disclose AI use in the PR, and don't submit code you cannot explain or expect maintainers to debug it.
+disclosure | guide | Disclose AI use in the PR, and don't expect maintainers to review code you have not read.
+disclosure | guide | You must disclose AI use, and don't ask reviewers to check output you did not read.
+unclear | guide | Be transparent: disclose any use of AI tools, and don't copy AI output into issues or ask an LLM to reply to reviewers.
+disclosure | guide | Don't make us guess or ask you to disclose AI use: say so in the pull request if you used AI.
+disclosure | guide | Don't wait for reviewers to notice or ask you to label AI-generated code: disclose AI use in the pull request.
+disclosure | guide | We will not guess or ask you to disclose AI use, so please say in the pull request when you used AI.
+disclosure | guide | Don't hide AI use or expect us to mention it for you: disclose it in the pull request.
+disclosure | guide | You must not hide AI use, nor should you expect reviewers to label it for you: disclose it in the pull request.
+disclosure | guide | Low-effort pull requests are a problem and we close them, so you must disclose AI use.
+# What is not asked for is more than the disclosure, or something else.
+disclosure | guide | You must disclose AI use in the pull request, and we do not require a bug report first.
+disclosure | guide | Please disclose AI use in the pull request, we do not need details.
+disclosure | guide | We do not ban AI tools or require you to name the model, only to say that AI was used.
+disclosure | guide | We do not ban AI tools or ask you to list every prompt: disclose AI use in the pull request.
+disclosure | guide | You do not need our permission to use AI and must disclose it in the pull request.
+# The disclosure itself is not asked for.
+allowed | guide | We do not ban AI tools or require you to disclose them.
+allowed | guide | The project does not forbid LLMs or ask you to label them.
+allowed | guide | We do not ban AI tools or require you to disclose them: use what you like.
+allowed | guide | We do not forbid AI tools, nor do we require you to disclose them.
+allowed | guide | We do not restrict AI tools or ask for a label on AI-generated code.
+allowed | guide | This project does not police AI use or ask contributors to declare it.
+allowed | guide | Please disclose AI use if you can, we do not require it.
+allowed | guide | Please mention AI use in the pull request, though we don't ask for it.
+allowed | guide | Please disclose AI use where you can (we do not expect it from anyone).
+allowed | guide | Please disclose AI use, although we do not require you to.
+allowed | guide | We do not ask contributors who use AI tools to disclose it.
+allowed | guide | We do not require AI use to be disclosed.
+allowed | guide | We don't require any form of AI disclosure.
+allowed | guide | We do not require tests, docs or a disclosure of AI use.
+allowed | guide | We don't require an `Assisted-by` trailer for AI-assisted commits.
+# More than the disclosure is not asked for, or an order or an exception asks for one.
+disclosure | guide | You must disclose AI use, and we do not require you to name the tool.
+disclosure | guide | You must disclose AI use in the pull request, and we do not require a special label.
+disclosure | guide | You must document AI use in the pull request, and we do not require you to name the model.
+disclosure | guide | Disclose AI use in the pull request, and don't expect a mention in the release notes.
+disclosure | guide | Disclose AI use in the pull request, and don't expect a quick review.
+disclosure | guide | We do not require a CLA, AI use must be disclosed in the pull request.
+disclosure | guide | We don't forbid AI tools or require you to label each line, just the pull request.
+disclosure | guide | We do not limit AI tools or ask you to describe your prompts, only that you say AI was used.
+disclosure | guide | We don't ask you to explain how you used AI, only for a label on the pull request.
+disclosure | guide | We don't require you to disclose AI use for typo fixes, only for larger changes.
+disclosure | guide | We do not ban AI tools or require disclosure of AI use, but do name the tool.
+disclosure | guide | We do not ban AI tools or require you to name the model: document AI use in the pull request.
+disclosure | guide | We do not ask for much:\n\n- disclose AI use in the pull request\n- add tests
+disclosure | guide | ## AI use must be disclosed\n\nWe do not require you to list your prompts or name the model.
+disclosure | guide | GitHub does not detect AI use or require you to declare it, but we do.
+disclosure | guide | Please never hide AI use or expect reviewers to guess: disclose it in the pull request.
+disclosure | guide | If the author does not disclose AI use or ask for an exemption, we close the pull request.
+# The disclosure is not asked for, in other words, and what is asked for is something else.
+allowed | guide | We do not require you to add [AI] to the title.
+allowed | guide | We do not require you to write that AI was used.
+allowed | guide | We do not ask you to let us know that you used AI.
+allowed | guide | We do not require you to provide details of AI use.
+allowed | guide | We do not ask you to leave a comment about AI use.
+allowed | guide | We do not require you to disclose AI use and name the tool.
+allowed | guide | We ask, but do not require, that you disclose AI use.
+allowed | guide | We do not require disclosure of AI use, though it is nice to mention it.
+allowed | guide | We neither encourage AI tools nor ask you to disclose them.
+allowed | guide | The project neither bans AI tools nor requires you to disclose them.
+allowed | guide | The core team does not mind AI tools or ask you to disclose them.
+allowed | guide | AI tools are allowed and we do not require that you disclose them.
+allowed | guide | We do not require you to disclose AI use, but please add tests.
+allowed | guide | We do not require you to disclose AI use, only the DCO sign-off statement.
+allowed | guide | We do not require you to disclose AI use, just a statement that you wrote tests.
+allowed | guide | We do not ask for any of these:\n\n- disclosure of AI use\n- a CLA
+allowed | guide | AI tools are fine. We do not require:\n\n- a CLA\n- disclosure of AI use
+allowed | guide | ## We do not require disclosure of AI use\n\nUse any tool you like.
+allowed | template | - [ ] I used AI tools (we do not require you to say so)
+unclear | guide | AI tools that do not require an account are allowed.
+
 ## A duty or a penalty that does not exist
 allowed | guide | You do not have to avoid AI tools.
 allowed | guide | You don't have to stay away from AI tools.

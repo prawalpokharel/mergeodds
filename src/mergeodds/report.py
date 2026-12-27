@@ -169,9 +169,12 @@ def _inspected_header(name: str, sampling: dict[str, Any]) -> str:
     info = sampling[name]
     if info["inspected"] == 0:
         return f"{GROUP_LABELS[name]} (not read)"
-    if info["complete"]:
-        return f"{GROUP_LABELS[name]} (all {info['of']:,})"
-    return f"{GROUP_LABELS[name]} ({info['inspected']:,} of {info['of']:,})"
+    read = f"{info['inspected']:,} of {info['of']:,}"
+    if info["inspected"] >= info["of"]:
+        read = f"all {info['of']:,}"
+    if info["cut_timelines"]:
+        read += f", {info['cut_timelines']:,} cut"
+    return f"{GROUP_LABELS[name]} ({read})"
 
 
 def _data_dates(report: dict[str, Any]) -> str:

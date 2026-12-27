@@ -874,6 +874,42 @@ def test_a_file_over_a_limit_is_not_called_absent():
     assert "files_left_out" not in ai_policy_gate(repo_data()).extra
 
 
+def listed(*paths: str) -> dict:
+    return {"candidates": [{"path": path, "size": 10} for path in paths]}
+
+
+@pytest.mark.parametrize("path", ["AI_POLICY.md", ".github/AI_POLICY.md", "docs/ai-policy.md"])
+def test_an_ai_policy_that_was_not_read_is_unclear_and_not_none_found(path):
+    rest = guide("Please run the tests.")
+    gate = ai_policy_gate(repo_data(tree=listed("CONTRIBUTING.md", path), files=[rest]))
+    assert (gate.status, gate.summary) == (policy.UNCLEAR, f"unclear, {path} was not read")
+    assert gate.extra["reason"] == f"{path} may be an AI policy by its name, and it was not read"
+    # Once it was read, the verdict is about what it says.
+    said = source(path, "Please be kind.", policy.KIND_AI_POLICY)
+    gate = ai_policy_gate(repo_data(tree=listed("CONTRIBUTING.md", path), files=[rest, said]))
+    assert "was not read" not in gate.summary
+
+
+@pytest.mark.parametrize(
+    ("text", "status"),
+    [
+        ("Do not use AI tools.", policy.BAN),
+        ("You must disclose AI use.", policy.DISCLOSURE),
+        ("You must review all AI-generated code before you submit it.", policy.REVIEW),
+        # "No condition matched" cannot be said without the policy.
+        ("AI tools are welcome.", policy.UNCLEAR),
+    ],
+)
+def test_a_rule_in_another_file_counts_when_the_ai_policy_was_not_read(text, status):
+    gate = ai_policy_gate(repo_data(tree=listed("AI_POLICY.md"), files=[guide(text)]))
+    assert (gate.status, len(gate.evidence)) == (status, 1)
+
+
+def test_another_file_that_was_not_read_does_not_make_the_ai_policy_unclear():
+    data = repo_data(tree=listed("CONTRIBUTING.md", ".github/workflows/cla.yml"))
+    assert ai_policy_gate(data).status == policy.NONE_FOUND
+
+
 def test_every_matched_policy_line_is_kept_as_evidence():
     # The text report prints the first lines and points to --json for the rest.
     lines = "\n\n".join(f"Rule {n}: you must disclose any use of AI tools." for n in range(10))

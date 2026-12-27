@@ -1086,6 +1086,19 @@ _NEGATED_BAN = re.compile(
     r"(?:\w+\s+){0,3}?(?:forbid|ban|prohibit|disallow|reject)",
     re.IGNORECASE,
 )
+# "We do not require it": words that stand for the disclosure, or that name it and nothing more.
+# With them a disclosure rule elsewhere in the sentence is optional. "Disclose AI use, and don't
+# expect a quick review" still asks for it, and so does "..., we do not need the name of the tool".
+_THE_DISCLOSURE = (
+    r"(?:(?:\s+for)?\s+(?:it|one|(?:this|that)(?:\s+(?:information|step|section|part|field|box|note))?)"
+    r"|(?:\s+for)?\s+(?:(?:an?|any|such|explicit|formal)\s+){0,2}(?:AI\s+)?(?:disclos(?:ures?|ing)"
+    r"|declarations?|statements?|notes?|labels?|labell?ing|mentions?|attribution|trailers?|tags?|answers?)"
+    r"|\s+(?:that\s+)?(?:you|contributors?|authors?|people|anyone|anybody|everyone)(?:\s+to)?"
+    r"(?:\s+(?:do|say|disclose|declare|mention|state|report|tell|answer|tick|check|complete|fill\s+(?:in|out))"
+    r"(?:\s+(?:so|us|it|this|that|them|the))?(?:\s+(?:section|part|field|box))?)?)"
+    r"(?=\s*(?:$|[,.;:!?)])|\s+(?:(?:and|but|though|either|yet|now|here|any\s*more|at\s+all|currently"
+    r"|explicitly|strictly)\b|(?:from|of)\s+(?:you|any\w+|everyone|contributors?)\b))"
+)
 _NOT_REQUIRED = re.compile(
     r"\b(?:not required|not mandatory|not necessary|not (?:expected|asked) to"
     # "mandatory, not optional" requires it.
@@ -1096,10 +1109,9 @@ _NOT_REQUIRED = re.compile(
     r"|(?<!with )(?<!ave )(?<!has )(?<!ing )(?<!contain )(?<!contains )"
     r"(?<!carry )(?<!include )(?<!includes )"
     r"no (?:\w+ )?disclosure|no (?:\w+ )?disclosure (?:rule|requirement|polic)\w*"
-    r"|(?:do|does|will)\s+not\s+(?:\w+\s+)?(?:require|ask|expect|need)|(?:don't|doesn't|won't)\s+"
-    r"(?:\w+\s+)?(?:require|ask|expect|need)"
-    r"|(?:nor|neither)\s+(?:(?:do|does|will)\s+(?:we|I|it|they|(?:the|this|our)\s+\w+)\s+)?(?:\w+\s+)?(?:require|ask|expect|need)"
-    r"|(?:(?:do|does|will)\s+not|don't|doesn't|won't)\s+(?:[\w'-]+\s+){1,8}?or\s+(?:\w+ly\s+)?(?:require|ask|expect)"
+    r"|(?:(?:do|does|will)\s+not|don't|doesn't|won't"
+    r"|(?:nor|neither)\s+(?:do|does|will)\s+(?:we|I|it|they|(?:the|this|our)\s+\w+))\s+"
+    rf"(?:\w+\s+)?(?:require|ask|expect|need){_THE_DISCLOSURE}"
     r"|disclosure (?:is |was )?not|(?:don't|do not|doesn't|does not) (?:need|have) to"
     r"|no longer (?:\w+ )?(?:requir\w*|ask\w*|expect\w*|need\w*|necessary|mandatory|obliged|ha(?:ve"
     r"|s) to|must)"
@@ -5083,6 +5095,258 @@ _OPEN_CONDITION = re.compile(
 )
 
 
+# What the project does not ask for: "we do not require you to name the tool", "we do not ban AI
+# tools or ask you to disclose them". Disclosure rules read a clause without it. "Tools that do not
+# require an account" asks nothing.
+_DOES_NOT_ASK = re.compile(
+    r"(?<!who )(?<!that )(?<!which )"
+    r"\b(?:(?:(?:do|does|will)\s+not|don't|doesn't|won't"
+    r"|(?:nor|neither)\s+(?:do|does|will)\s+(?:we|I|it|they|(?:the|this|our)\s+\w+)|(?P<joined>n?or))\s+"
+    r"(?:\w+\s+)?(?:require|ask|expect|need)s?)\b"
+    r"(?P<others>\s+(?:(?:the|our|your|any|for)\s+)*(?:us|me|others|reviewers?|maintainers?)\b)?",
+    re.IGNORECASE,
+)
+# "Or" goes on with what the project does not do. "Don't hide AI use or expect ..." is said to the
+# contributor, and so is "if the author does not disclose AI use or ask first".
+_NOT_THE_PROJECT = (
+    r"(?:(?:contribut|author|submitt|user|person|people|descri|commit(?!tee))\w*"
+    r"|(?:pull|request|PR|patch|change|code|tool|agent|assistant|bot|model|issue|title|message|test)s?"
+    r"|you|they|he|she|it|one|any\w+|every\w+|and|or|who|that|which|AI|LLMs?)\b"
+)
+_PROJECT_DOES_NOT = re.compile(
+    r"\b(?:(?:we|I|(?:(?:the|our)\s+)?(?:\w+\s+)?(?:maintainers|reviewers|developers|members))\s+"
+    r"(?:do\s+not|don't|never|neither)"
+    rf"|(?:the|this|our)\s+(?!{_NOT_THE_PROJECT})\w+\s+(?:never|neither)"
+    rf"|(?!{_NOT_THE_PROJECT})\w+\s+(?:(?:does|will)\s+not|doesn't|won't)"
+    rf"|(?:(?:do|does|will)\s+not|don't|doesn't|won't|never|neither)\s+(?:\w+\s+)?{_RESTRICT})\b",
+    re.IGNORECASE,
+)
+# What is not asked for ends at the next statement, a condition, an exception or a reason.
+_ASKED_NO_FURTHER = re.compile(
+    r"[;!?()–—]|[.:](?!\S)|\s-\s"
+    r"|(?:,|,?\s+and)\s+(?P<told>disclose|declare|say|tell|state|mention|label|mark|name|list|describe)\b"
+    r"|\s(?:and|but|(?<!say )(?<!do )so|yet|though|although|however|because|since|as|if|unless"
+    r"|when(?:ever)?|while|until|must|should|shall|please|except|beyond|besides|than|only|just"
+    r"|merely|simply|rather|instead)\b",
+    re.IGNORECASE,
+)
+_LISTS = re.compile(
+    r"(?:\s+(?:for|to|that|you|contributors?|authors?|any|either|all|one|of|the|these|those|following"
+    r"|things?|items?))*\s*",
+    re.IGNORECASE,
+)
+_CONNECTIVE = re.compile(
+    r",?\s+(?:and|so|yet|though|although|however|then)\b,?\s+|,\s+", re.IGNORECASE
+)
+# "..., only that you disclose it", "nothing beyond a note": an exception says what is asked for.
+_ASKED_AFTER_ALL = re.compile(
+    r"(?:(?<=anything)\s+but|\W*(?:(?:and|but)\s+)?(?:except(?:\s+for)?|beyond|besides|than"
+    r"|rather(?!\s+than)|only|just|merely|simply))\s+",
+    re.IGNORECASE,
+)
+# "..., just the pull request", "only for larger changes": less of the same is asked for.
+_ONLY_PART_OF_IT = re.compile(
+    r"(?:if|whether|when(?:ever)?|where|once|after|in|on|at)\s"
+    r"|(?:for\s+)?(?:(?:the|each|every|your)\s+(?:\w+\s+)?(?:pull\s+requests?|PRs?|descriptions?"
+    r"|titles?|commits?|messages?|parts?|sections?|files?|functions?|tools?|models?)"
+    r"|(?:one|an?)\s+(?:(?:short|single|brief)\s+)?(?:lines?|sentences?|words?)"
+    r"|larger?|big(?:ger)?|substantial|significant|major)\b"
+    r"(?!\s+(?:templates?|must|should|shall|will|can|may|needs?|has|have|is|are)\b)",
+    re.IGNORECASE,
+)
+_UNLESS = re.compile(
+    r"\W*unless\s+(?!you\s+(?:want|wish|like|prefer|choose|feel)\b)", re.IGNORECASE
+)
+# "Please say when you used AI", "you must name the tool". "Feel free to tell us" orders nothing.
+_ORDER_BEGINS = re.compile(
+    r"^\W*(?:(?:and|but|so|yet|then|please|do|always|kindly)\W+)*"
+    r"|\b(?:please|must|should|shall|(?:have|has|needs?|required|expected|asked)\s+to)\s+(?:\w+ly\s+)?",
+    re.IGNORECASE,
+)
+# "GitHub does not ask you to disclose AI use, but we do."
+_BUT_ASKED = re.compile(
+    r"\W*(?:we|I|you|maintainers|(?:the|this|our)\s+\w+)\s+(?:do|does|must|have\s+to)\W*$",
+    re.IGNORECASE,
+)
+# "Document AI use", "annotate AI-generated code", "tick the box about AI use"
+_AI_USE_TOLD = re.compile(
+    rf"(?:document|record|report)\s+(?:{_AI}\s+(?:use|usage|assistance|involvement|help)"
+    rf"|(?:the\s+)?(?:use|usage)\s+of\s+{_AI})\b"
+    rf"|(?:annotate|attribute)\b[^.;:]{{0,30}}?{_AI}|(?:tick|check)\s+(?:the|this)\s+(?:\w+\s+)?box\b"
+    rf"|(?:fill\s+in|complete)\s+the\s+{_AI}|sign\s+an?\s+\w+\s+(?:about|on|of)\s+{_AI}"
+    rf"|write\s+down\s+(?:which|what|that|how|whether|if)\b[^.;:]{{0,30}}?{_AI}",
+    re.IGNORECASE,
+)
+_TELLS_STEM = r"disclos|declar|acknowledg|announc|indicat|identif|specif|label|mention"
+_TELLS_TOO = (
+    r"sa(?:y|id)|tell|told|stat(?:es?|ed)\b|name|list|report|record|document|flag|mark|tag|credit|note"
+    r"|describ|explain|inform|tick|check|fill|(?:transparent|open|honest|clear)\s+about"
+)
+# A disclosure, a label or a note, and "to flag it" or ", name it" but not "a feature flag".
+_NAMES_A_TELLING = re.compile(
+    rf"\b(?:{_TELLS_STEM}|attribut|trailer|disclaimer|statement)\w*|\b(?:notes?|answers?)\b"
+    rf"|(?:\b(?:to|be|you|they)\s+(?:\w+ly\s+)?|,\s+|\bthat\s+)(?:{_TELLS_TOO})\w*",
+    re.IGNORECASE,
+)
+# "Only that you say so", "just that the pull request says so"
+_THAT_YOU_TELL = re.compile(
+    r"(?:\b(?:to|be|is|are|you|they|that|contributors?|authors?|people|requests?|PRs?|descriptions?"
+    rf"|commits?|messages?)\s+(?:\w+ly\s+)?|,\s+)(?:{_TELLS_STEM}|{_TELLS_TOO})\w*",
+    re.IGNORECASE,
+)
+# "Only a label", "just a mention of the tool". The DCO statement, a statement that you wrote tests
+# and a note in the changelog tell of something else.
+_A_TELLING = re.compile(
+    rf"(?:for\s+)?(?:{_NOTE_PLAIN}|{_NOTE_ON_AI}"
+    r"|(?:(?:an?|the|any|your|one)\s+)?(?:(?:short|brief|simple|clear|explicit|honest|full|plain)\s+)?"
+    r"(?:AI\s+)?(?:disclos(?:ures?|ing)|declarations?|acknowledge?ments?|attributions?|transparency"
+    r"|mentions?|statements?|notes?|labels?|labell?ing|comments?|answers?|trailers?)"
+    rf"(?:{_TOLD_END}|\s+(?:and|or|if|when)\b|(?<!answer)\s+{_PR_PLACE}"
+    rf"|\s+that\s+you\s+(?:did|do|have){_TOLD_END}"
+    r"|\s+(?:of|about|on|for)\s+(?:it|this|that|(?:the|which|what|any|your)\s+(?:tools?|models?))\b"
+    rf"|\s+(?:of|about|on|for|that|saying|whether|to)\b[^.;]{{0,60}}?{_AI}))",
+    re.IGNORECASE,
+)
+# "It is nice to mention it", and no order.
+_WISH = re.compile(
+    r"\b(?:nice|welcome|helps?|helpful|useful|kind|polite|free\s+to|may|can|could|might|happy|glad"
+    r"|love|like)\b",
+    re.IGNORECASE,
+)
+_OBLIGES = re.compile(
+    r"\b(?:must|should|shall|please|required?|(?:have|has|needs?)\s+to)\b", re.IGNORECASE
+)
+
+
+# How many characters around "we do not require it" are searched for what is asked for after all
+_NEARBY = 300
+
+
+@dataclass(frozen=True)
+class _NotAsked:
+    """Where "do not require a label" stands in a clause."""
+
+    verb: int
+    begin: int
+    stop: int
+    # "Don't expect us to label it for you" says nothing about what contributors do.
+    of_others: bool
+
+
+def _what_is_not_asked(clause: str) -> list[_NotAsked]:
+    parts: list[_NotAsked] = []
+    project = _PROJECT_DOES_NOT.search(clause)
+    for asks in _DOES_NOT_ASK.finditer(clause):
+        begin = asks.end()
+        if parts and begin <= parts[-1].stop:
+            continue
+        if asks["joined"] and not (project and project.end() <= asks.start()):
+            continue
+        stop = len(clause)
+        for end in _ASKED_NO_FURTHER.finditer(clause, begin):
+            so_far = clause[begin : end.start()]
+            # "We do not ask you to label, mark or disclose it" and "we do not ask for any of these:
+            # a label, a note" are lists.
+            if not (end["told"] and " to " in so_far or end[0] == ":" and _LISTS.fullmatch(so_far)):
+                stop = end.start()
+                break
+        # "We ask, but do not require, that you disclose it" goes on after the comma.
+        aside = len(", ") if clause.startswith(", that ", begin) else 0
+        # A statement is known by its first ten words.
+        begins = _STATEMENT_BEGINS.search(clause, begin + aside, stop + 200)
+        if begins and begins.start() < stop:
+            stop = begins.start()
+        if asks["others"]:
+            begin = asks.start("others")
+        if begin < stop:
+            parts.append(_NotAsked(asks.start(), begin, stop, bool(asks["others"])))
+    return parts
+
+
+def _blanked(clause: str, parts: list[_NotAsked]) -> str:
+    """The clause without "do not require a label". What is left keeps its place."""
+    kept, done = [], 0
+    for part in parts:
+        kept += [clause[done : part.verb], " " * (part.stop - part.verb)]
+        done = part.stop
+    return "".join(kept) + clause[done:]
+
+
+def _only_wished(text: str) -> bool:
+    """True for "it is nice to mention it", said after "we do not require it"."""
+    last = re.split(r"[,;:]", text)[-1]
+    return bool(_WISH.search(last)) and not _OBLIGES.search(last)
+
+
+def _orders_a_telling(text: str, start: int = 0) -> bool:
+    """True for "so please say when you used AI" and not for "but please mention the issue"."""
+    for order in _ORDER_BEGINS.finditer(text, start):
+        if _AI_USE_TOLD.match(text, order.end()):
+            return True
+        verb = _TELLING.match(text, order.end())
+        if verb:
+            told = f"please {text[verb.start() :]}"
+            return not _tells_something_else(told, 0, len(f"please {verb[0]}"))
+    return False
+
+
+def _excepts_a_telling(clause: str, begin: int) -> bool:
+    """True when "you say so", "a label" or "the pull request" is still asked for."""
+    rest = clause[begin : begin + _NEARBY]
+    if _ONLY_PART_OF_IT.match(rest) or _A_TELLING.match(rest) or _AI_USE_TOLD.search(rest):
+        return True
+    front = clause[max(0, begin - _NEARBY) : begin]
+    told = _THAT_YOU_TELL.search(front + rest, len(front))
+    return _orders_a_telling(rest) or (
+        told is not None and not _tells_something_else(front + rest, told.start(), told.end())
+    )
+
+
+def _asked_after_all(clause: str, part: _NotAsked) -> bool:
+    """True when the clause asks for a telling beside this part.
+
+    "You must document AI use, and" in front of it, or "only that you say so", "just the pull
+    request" and "so name the tool" behind it.
+    """
+    if _orders_a_telling(clause[: part.verb], max(0, part.verb - _NEARBY)):
+        return True
+    exception = _ASKED_AFTER_ALL.match(clause, part.stop)
+    if exception:
+        return _excepts_a_telling(clause, exception.end())
+    return _UNLESS.match(clause, part.stop) is not None or _orders_a_telling(
+        clause[part.stop : part.stop + _NEARBY]
+    )
+
+
+def _asked_for(clause: str, parts: list[_NotAsked]) -> str:
+    """The clause as a disclosure rule reads it: without what is not asked for.
+
+    What follows is a statement of its own. "..., so say so" becomes "; say so", and "..., only that
+    you disclose it" becomes "; require that you disclose it".
+    """
+    kept, done = [], 0
+    for part in parts:
+        stop, joint = part.stop, ""
+        if after_all := _ASKED_AFTER_ALL.match(clause, stop):
+            stop, joint = after_all.end(), "; "
+            if not _TELLING.match(clause, stop) and _excepts_a_telling(clause, stop):
+                joint = "; require "
+        elif link := _CONNECTIVE.match(clause, stop):
+            stop, joint = link.end(), "; "
+        kept += [clause[done : part.verb], joint.rjust(stop - part.verb)]
+        done = stop
+    return "".join(kept) + clause[done:]
+
+
+def _is_optional(text: str) -> bool:
+    """True for a tick box or a heading such as "AI use (we do not require a label)"."""
+    return bool(_NOT_REQUIRED.search(text)) or any(
+        _NAMES_A_TELLING.search(text, part.begin, part.stop) and not _asked_after_all(text, part)
+        for part in _what_is_not_asked(text)
+        if not part.of_others
+    )
+
+
 def _statements(clause: str) -> list[tuple[int, str]]:
     """The statements of a clause that says what is not limited, with where each begins.
 
@@ -5150,6 +5414,7 @@ def _categories(
     permitted: int | None = None
     # The permissions that only say what is not limited: "we do not discourage AI tools".
     unlimited: set[tuple[str, str]] = set()
+    not_asked: int | None = None
     parts = [
         (begin + offset, part, offset > 0)
         for begin, whole in _clauses(text)
@@ -5169,6 +5434,11 @@ def _categories(
             permitted = None
         if _SETS_NO_LIMIT.search(clause):
             unlimited.update(item for item in got if item[0] == ALLOWED)
+        if not_asked is not None and (_BUT_ASKED.match(clause) or _orders_a_telling(clause)):
+            # "We do not ask you to disclose AI use, but do name the tool" asks for a disclosure.
+            found[not_asked] = (DISCLOSURE, found[not_asked][1])
+        optional = [n for n, (category, _rule_id) in enumerate(got) if category == OPTIONAL]
+        not_asked = len(found) + optional[0] if optional and _what_is_not_asked(clause) else None
         contrast = _CONTRAST.search(text, max(0, begin - 12), begin)
         if (
             permitted is not None
@@ -5301,7 +5571,7 @@ def _box_categories(
         )
     found: list[tuple[str, str]] = []
     if states_use or (tells_use and not reviews):
-        category = OPTIONAL if _NOT_REQUIRED.search(text) else DISCLOSURE
+        category = OPTIONAL if _is_optional(text) else DISCLOSURE
         found.append((category, "disclose-checkbox"))
     if reviews:
         found.append((REVIEW, "review-checkbox"))
@@ -5409,6 +5679,8 @@ def _permit_with(clause: str, begin: int) -> tuple[str, str] | None:
 def _permit_condition(clause: str, hit: re.Match[str]) -> tuple[str, str] | None:
     """What a permission depends on, when the clause names a condition or a limit."""
     begin = hit.end() if _framed(hit) else 0
+    # "AI tools are allowed, but don't expect us to label anything" is no condition.
+    written, clause = clause, _blanked(clause, _what_is_not_asked(clause))
     marker = condition = None
     for marker in _PERMIT_CONDITION.finditer(clause, begin):
         condition = clause[marker.start() :]
@@ -5435,7 +5707,7 @@ def _permit_condition(clause: str, hit: re.Match[str]) -> tuple[str, str] | None
             return MENTION, "permit-other-condition"
         return _permit_with(clause, begin) or _permit_limit(clause, hit)
     about = _about(condition)
-    if about == DISCLOSURE and not _NOT_REQUIRED.search(condition):
+    if about == DISCLOSURE and not _NOT_REQUIRED.search(written, marker.start()):
         return DISCLOSURE, "permit-if-disclosed"
     if about == REVIEW:
         return REVIEW, "permit-if-reviewed"
@@ -5721,6 +5993,11 @@ def _clause_categories(
         if has_term and in_context:
             found.append((NARROW, "ban-ai-credit"))
         clause = rest
+    # What a disclosure rule reads. In "you must disclose AI use, and we do not require a special
+    # label" the rule is still there, and in "we do not require you to label it" it is not.
+    left_out = _what_is_not_asked(clause)
+    asked = _asked_for(clause, left_out)
+    not_asked: list[tuple[str, str]] = []
     for rule in RULES:
         if rule.id in _BOX_RULES or (rule.only_kind and rule.only_kind != kind):
             continue
@@ -5734,9 +6011,15 @@ def _clause_categories(
         if rule.id == "ban-attest-no-ai" and two_answers:
             continue
         read = _OUR_WORK.sub("we", clause) if rule.id == "review-understand" else clause
-        hit = rule.pattern.search(read)
+        hit = rule.pattern.search(asked if rule.category == DISCLOSURE else read)
+        was_left_out = hit is None and rule.category == DISCLOSURE and asked != clause
+        if was_left_out:
+            hit = rule.pattern.search(clause)
         if hit is None:
             continue
+        inside = [part for part in left_out if part.verb < hit.end() and hit.start() < part.stop]
+        after_all = any(_asked_after_all(clause, part) for part in inside)
+        before = [part for part in left_out if part.stop <= hit.start()]
         category = rule.category
         rule_id = rule.id
         if _not_our_rule(read, hit.start(), hit.end(), names, rule.category == ALLOWED):
@@ -5747,6 +6030,9 @@ def _clause_categories(
             # "Accounts that post many AI-generated issues may be banned" is a rule.
             if some and not _PERSON_PENALTY.search(clause):
                 continue
+        # "We do not ask how you used AI, only that you say so"
+        if category == OPTIONAL and after_all:
+            continue
         # "We welcome feedback on our AI policy"
         if category in (ALLOWED, REVIEW) and _only_something_else(clause, item or 0):
             continue
@@ -5933,12 +6219,24 @@ def _clause_categories(
                 continue
             if _NOT_REQUIRED.search(clause):
                 category = OPTIONAL
+            elif was_left_out and not after_all:
+                # "Don't expect an answer if you do not disclose it": the telling comes after it.
+                behind = max((part.stop for part in inside), default=0)
+                if not all(part.of_others for part in inside) and not _NAMES_A_TELLING.search(
+                    clause, behind, hit.end()
+                ):
+                    not_asked.append((OPTIONAL, rule_id))
+                continue
+            elif before and _only_wished(asked[before[-1].stop : hit.end()]):
+                category = OPTIONAL
             else:
-                refused = _TURNED_DOWN.search(
-                    clause, max(0, hit.start() - 40), hit.start()
-                ) and not _IN_A_CONDITION.search(clause, 0, hit.start())
+                refused = (
+                    not after_all
+                    and _TURNED_DOWN.search(clause, max(0, hit.start() - 40), hit.start())
+                    and not _IN_A_CONDITION.search(clause, 0, hit.start())
+                )
                 copied = "attribution" in hit[0].lower() and _COPIED.search(clause)
-                if refused or copied or _narrow_disclosure(clause):
+                if refused or copied or _narrow_disclosure(asked):
                     category = NARROW
         elif category == REVIEW:
             # "The code has not yet been reviewed by a human" is a statement to
@@ -5985,6 +6283,9 @@ def _clause_categories(
             if condition is not None:
                 category, rule_id = condition
         found.append((category, rule_id))
+    # "We do not ask you to label it, but you must disclose it" asks for something after all.
+    if not any(category == DISCLOSURE for category, _rule_id in found):
+        found.extend(not_asked)
     return found
 
 
@@ -6125,7 +6426,7 @@ _NEITHER_NOR = re.compile(
     r"(?<!encourage )(?<!recommend )(?<!require )(?<!support )(?<!endorse )(?<!promote )"
     rf"\bneither\s+(?=(?:(?!nor\b)[\w'’-]+\s+){{0,3}}?{_AI})(?P<one>[^.;:,]{{1,80}}?),?\s+nor\s+"
     # "we neither ban AI tools nor require disclosure" joins two verbs
-    r"(?!(?:\w+ly\s+)?(?:require|ask|expect|need|demand|insist|mandate)\b)",
+    r"(?!(?:\w+ly\s+)?(?:require|ask|expect|need|demand|insist|mandate)s?\b)",
     re.IGNORECASE,
 )
 
@@ -6447,7 +6748,7 @@ def _section_categories(
         return []
     if not (_SECTION_ASK.search(plain) or _SECTION_ASK.search(sentence.heading)):
         return []
-    optional = _NOT_REQUIRED.search(plain) or _NOT_REQUIRED.search(sentence.heading)
+    optional = _is_optional(plain) or _is_optional(sentence.heading)
     return [(OPTIONAL if optional else DISCLOSURE, "disclose-section")]
 
 
@@ -7113,7 +7414,7 @@ def match_file(
             and not _DOCUMENT_AFTER.search(title.text.split("disclos", 1)[0])
             and not _IN_PRODUCT.search(title.text)
         ):
-            optional = _NOT_REQUIRED.search(title.text)
+            optional = _is_optional(title.text)
             found = [(OPTIONAL if optional else DISCLOSURE, "disclose-section")]
         # "## AI policy" and then only "See our website." is about AI use.
         if (
